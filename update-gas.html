@@ -828,9 +828,14 @@
     const linkElement = document.getElementById('dynamic-billboard-link');
     const footerElement = document.getElementById('dynamic-brand-footer');
     
-    // Only allow web or relative links, so a crafted ?redirect=javascript:... can't run script.
-    if (customRedirect && !/^\s*(javascript|data|vbscript):/i.test(customRedirect)) {
-        linkElement.href = customRedirect;
+    // Only allow http(s) or relative links, so a crafted ?redirect=javascript:... can't run script.
+    let safeRedirect = null;
+    try {
+        const u = new URL(customRedirect, window.location.href);
+        if (u.protocol === 'http:' || u.protocol === 'https:') safeRedirect = u.href;
+    } catch (e) {}
+    if (customRedirect && safeRedirect) {
+        linkElement.href = safeRedirect;
         footerElement.textContent = "Click for more information";
         if (customRedirect.startsWith('http://') || customRedirect.startsWith('https://')) {
             linkElement.target = "main-content-window";
