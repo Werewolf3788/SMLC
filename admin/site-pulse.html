@@ -22,6 +22,7 @@
      the free plan, it would only pause if a limit were hit. -->
 <html lang="en">
 <head>
+    <script src="../smlc-amazon-tag.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
@@ -325,6 +326,7 @@
     var tiles = [];
     tiles.push([a ? Number(a.score).toFixed(2) + ' / 10' + trend(a.score, a0 && a0.score) : '—', 'Authority score (Open PageRank)']);
     tiles.push([a && a.rank ? '#' + fmt(a.rank) : '—', 'Rank among all websites']);
+    if (a && a.referring != null) tiles.push([fmt(a.referring) + trend(a.referring, a0 && a0.referring), 'Sites linking to SMLC (weighted)']);
     if (g) {
       var t = g.totals;
       tiles.push([t.position ? t.position.toFixed(1) : '—', 'Avg. Google position (28 days)']);

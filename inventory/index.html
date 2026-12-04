@@ -21,7 +21,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="build" content="2026-11-23 9:22 PM ET">
+    <meta name="build" content="2026-11-25 1:00 AM ET">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <title>Free Home Inventory App: Scan Barcodes, Track Expiration Dates, Share With Your Household | Support My Local Community</title>
@@ -49,6 +49,8 @@
     <meta name="apple-mobile-web-app-title" content="Inventory">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <script src="../smlc-device-prefs.js"></script>
+    <script src="../smlc-amazon-tag.js"></script>
+    <script src="../smlc-coffee.js"></script>
     <script src="../smlc-app.js"></script>
     <script>function googleTranslateElementInit() { if (window.smlcStartTranslate) window.smlcStartTranslate(); }</script>
     <script defer src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
@@ -204,6 +206,10 @@
         .item .act + .act { margin-left: 4px; }
         .dupbar { background: rgba(255,193,14,.14); border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: .9rem; }
         .dupbar button { padding: .4em .9em; margin-left: auto; }
+        .remindbar { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+        .remindbar b { font-weight: 700; }
+        .remindbar .hint { flex: 1 1 100%; margin: 0; }
+        .remindbar button { padding: .4em .9em; }
         .log { display: grid; gap: 6px; }
         .log div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .9rem; }
         .log small { color: var(--muted); display: block; font-size: .75rem; }
@@ -321,6 +327,17 @@
             .scanpanel .scandone { width: auto; margin: 10px 14px 0; background: #fff; color: #111; border: 0; font-size: 1.05rem; }
             .scanpanel h3 .x { width: 2.8em; height: 2.8em; font-size: 1.15rem; background: rgba(255,255,255,.3); }
         }
+        /* ---------- tap a product picture to see it big (at the store, checking what it looks like) ---------- */
+        img.pic { cursor: zoom-in; }
+        #picView { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center;
+            padding: 16px; background: rgba(6,8,12,.93); }
+        #picView.on { display: flex; }
+        #picView img { max-width: 100%; max-height: 84vh; width: auto; object-fit: contain; background: #fff;
+            border-radius: 14px; box-shadow: 0 16px 50px rgba(0,0,0,.55); }
+        #picView .cap { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 14px); text-align: center;
+            color: #e8ecf3; font-size: .95rem; font-weight: 600; padding: 0 18px; }
+        #picView .close { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 12px; background: rgba(255,255,255,.2);
+            color: #fff; border: 0; border-radius: 99px; width: 2.6em; height: 2.6em; font-size: 1rem; padding: 0; }
         .goog-te-banner-frame, #goog-gt-tt, .skiptranslate iframe { display: none !important; }
     </style>
     <script src="../smlc-new-tab.js"></script>
@@ -505,6 +522,17 @@
                 <button type="button" class="ghost" data-got="1">Yesterday</button>
             </div>
             <p class="hint" id="fGotWho" style="margin:4px 0 0"></p>
+            <div id="ownBox" hidden>
+                <p class="hint" style="margin:14px 0 4px">🧾 <b>Things you keep</b> — for anything that isn't food, so you always know which one is yours and how long you've had it.</p>
+                <label for="fPurchased">Bought on <span class="hint">(date and time — from the receipt, or just tap)</span></label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <input id="fPurchased" type="datetime-local" style="flex:1;min-width:190px">
+                    <button type="button" class="ghost" data-buy="now">Just now</button>
+                </div>
+                <label for="fSerial">Serial number <span class="hint">(optional — on the label, the box or under the battery cover)</span></label>
+                <input id="fSerial" maxlength="60" placeholder="e.g. SN1234567890">
+                <p class="hint" id="fOwnedHint" style="margin:4px 0 0"></p>
+            </div>
             <label for="fKeep">Good for how many days? <span class="hint">(optional: leftovers, produce, or after opening)</span></label>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                 <input id="fKeep" type="number" min="0" step="1" value="0" style="width:6em">
@@ -547,7 +575,7 @@
             <input id="fNotes" maxlength="200" placeholder="optional">
             <div class="r2">
                 <div><label for="fStore">Store it's from</label><select id="fStore"></select></div>
-                <div><label for="fLink">Store page link <span class="hint">(optional)</span></label><input id="fLink" type="url" maxlength="500" placeholder="https://www.walmart.com/ip/…"></div>
+                <div><label for="fLink">Store page link <span class="hint">(optional — saved for this barcode, so everyone who scans it gets it)</span></label><input id="fLink" type="url" maxlength="500" placeholder="https://www.walmart.com/ip/…"></div>
             </div>
             <label for="fLow">Put it on the shopping list when it gets down to</label>
             <div style="display:flex;gap:8px;align-items:center"><input id="fLow" type="number" min="0" step="1" value="0" style="width:6em"><span class="hint">0 = only when it's all gone</span></div>
@@ -572,6 +600,11 @@
     <div class="panel">
         <h3><span>⚙️ Household</span><button class="x" data-close="house" aria-label="Close">✕</button></h3>
         <div class="acct"><img id="acctPic" alt="" referrerpolicy="no-referrer"><div><small>Signed in with <b id="acctHow">…</b></small><b id="acctName"></b><small id="acctEmail"></small></div></div>
+
+        <label for="myName">Your name (what the others in this household see)</label>
+        <div style="display:flex;gap:8px"><input id="myName" maxlength="40" autocomplete="name" placeholder="e.g. Kevin"><button id="myNameSave">Save</button></div>
+        <p class="hint">This is the name next to the things you add. If the list shows <b>Someone</b> for you, type your name here and tap Save.</p>
+
         <label for="hName">Household name</label>
         <div style="display:flex;gap:8px"><input id="hName" maxlength="60"><button id="hNameSave">Save</button></div>
 
@@ -600,6 +633,12 @@
 </div>
 
 <div id="toast" hidden></div>
+
+<div id="picView" aria-hidden="true">
+    <img id="picViewImg" alt="" referrerpolicy="no-referrer">
+    <div class="cap" id="picViewCap"></div>
+    <button type="button" class="close" id="picViewClose" aria-label="Close picture">✕</button>
+</div>
 
 <script>
 (function () {
@@ -637,8 +676,9 @@
 
     var DEFAULT_LOCS = ['Pantry', 'Fridge', 'Freezer', 'Kitchen cabinet', 'Bathroom', 'Laundry / cleaning', 'Garage / storage', 'Other'];
     var CATS = [
-        ['Food', '🥫'], ['Fresh food', '🥬'], ['Drinks', '🥤'], ['Snacks', '🍪'], ['Frozen', '🧊'], ['Cleaning', '🧽'],
-        ['Personal care', '🧴'], ['Medicine', '💊'], ['Paper goods', '🧻'], ['Pet', '🐾'], ['Baby', '🍼'], ['Other', '📦']
+        ['Food', '🥫'], ['Fresh food', '🥬'], ['Drinks', '🥤'], ['Snacks', '🍪'], ['Seasoning', '🧂'], ['Frozen', '🧊'], ['Cleaning', '🧽'],
+        ['Personal care', '🧴'], ['Medicine', '💊'], ['Paper goods', '🧻'], ['Pet', '🐾'], ['Baby', '🍼'],
+        ['Electronics', '💻'], ['Appliances', '🔌'], ['Tools', '🔧'], ['Furniture', '🪑'], ['Clothing', '👕'], ['Other', '📦']
     ];
     var CAT_EMOJI = {}; CATS.forEach(function (c) { CAT_EMOJI[c[0]] = c[1]; });
     var OUT_REASONS = { empty: 'Empty / used up', expired: 'Expired', tossed: 'Thrown out' };
@@ -705,6 +745,35 @@
     }
     function addDays(ds, n) { var p = ds.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2] + n); return dateStr(d); }
     function tsDay(t) { return t && t.toDate ? dateStr(t.toDate()) : ''; }
+    // Food gets eaten, so the date that matters is when it goes bad. Everything else is kept for
+    // years, so the app also remembers when you bought it (date AND time) and its serial number,
+    // which is what tells you which one is yours when you need a repair, a claim or a resale.
+    var FOOD_CATS = ['Food', 'Fresh food', 'Drinks', 'Snacks', 'Seasoning', 'Frozen'];
+    function isFoodCat(cat) { return FOOD_CATS.indexOf(cat) >= 0; }
+    function tsDate(t) {
+        if (!t) return null;
+        if (t instanceof Date) return isNaN(t.getTime()) ? null : t;
+        return t.toDate ? t.toDate() : null;
+    }
+    function dtLocal(t) {                       // -> "2026-04-17T22:54" for the date-and-time box
+        var d = tsDate(t); if (!d) return '';
+        return dateStr(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function ownedText(t) {
+        var d = tsDate(t); if (!d) return '';
+        var n = Math.floor((Date.now() - d.getTime()) / 86400000);
+        if (n <= 0) return 'owned today';
+        if (n === 1) return 'owned 1 day';
+        if (n < 60) return 'owned ' + n + ' days';
+        if (n < 730) { var mo = Math.round(n / 30.44); return 'owned ' + mo + ' month' + (mo > 1 ? 's' : ''); }
+        return 'owned ' + (n / 365.25).toFixed(1).replace(/\.0$/, '') + ' years';
+    }
+    function ownedBadge(it) {
+        if (isFoodCat(it.category)) return '';
+        var t = it.purchasedAt || it.gotAt || it.addedAt, d = tsDate(t);
+        if (!d) return '';
+        return ' <span class="badge gray" title="Bought ' + esc(d.toLocaleString()) + '">🧾 ' + ownedText(t) + '</span>';
+    }
     function effExp(it) {
         var cands = [];
         if (it.expires) cands.push(it.expires);
@@ -757,6 +826,33 @@
         }).catch(function () {});
     }
     function fail(e) { console.error(e); toast((e && e.code === 'permission-denied') ? "Not allowed — the household's Firestore rules may not be set up yet." : 'Something went wrong: ' + (e && e.message || e), 5000); }
+    // Why a save did not reach Firestore, in words a person can act on.
+    function saveReason(e) {
+        var c = (e && e.code) || '';
+        if (c === 'permission-denied') return 'Your account is signed in but not allowed to write to this household. That means it is not a member of it: open 🏠 at the top and join with the invite code.';
+        if (c === 'resource-exhausted') return 'Firestore is over its free daily limit today, so nothing can be saved until the limit resets (about midnight Pacific). Reading may work while saving does not.';
+        if (c === 'unavailable' || c === 'deadline-exceeded' || !navigator.onLine) return 'No connection to the list right now. It should go through once you are back online — try again when you have signal.';
+        if (c === 'unauthenticated') return 'You are signed out. Sign in again, then try once more.';
+        return (e && e.message) || 'Unknown problem.';
+    }
+    // Only say "saved" when Firestore says saved. If the write is refused, say so and offer a retry.
+    function saveWithProof(label, p, retry) {
+        var done = false;
+        var slow = setTimeout(function () {
+            if (done) return;
+            toast(label + ' — still waiting for the server. If you are offline it will go through when you are back on.', 7000);
+        }, 6000);
+        p.then(function () { done = true; clearTimeout(slow); toast(label, 3000); })
+         .catch(function (e) {
+            done = true; clearTimeout(slow); fail(e);
+            var what = label.replace(/^(Saved|Added|Put back)\s+/, '');
+            choice('⚠️ Not saved',
+                '<p><b>' + esc(what) + '</b> did not reach your household list, so it will not be there when the page reloads.</p><p>' + esc(saveReason(e)) + '</p>' +
+                '<p class="hint">Nothing you typed is lost — press Try again as many times as you like.</p>',
+                [{ label: '🔁 Try again', value: 'retry', cls: 'gold' }, { label: 'Close', value: null, cls: 'ghost' }])
+              .then(function (r) { if (r === 'retry') saveWithProof(label, retry(), retry); });
+         });
+    }
 
     // ------------------------------------------------------------------ sheets
     var sheetDone = {};
@@ -1120,6 +1216,11 @@
     function fillHouseSheet() {
         if (!S.house) return;
         if (document.activeElement !== $('hName')) $('hName').value = S.house.name || '';
+        var mineMember = (S.members || []).filter(function (m) { return m.uid === me().uid; })[0];
+        if ($('myName') && document.activeElement !== $('myName')) {
+            var mn = mineMember && mineMember.name;
+            $('myName').value = (mn && mn !== 'Someone') ? mn : (S.user.displayName || '');
+        }
         $('hCode').textContent = S.house.inviteCode || '——';
         if (document.activeElement !== $('hLocs')) $('hLocs').value = locs().join(', ');
         $('hMembers').innerHTML = S.members.map(function (m) {
@@ -1141,6 +1242,24 @@
             col('invites').doc(S.house.inviteCode).set({ householdId: S.hid, householdName: n, createdBy: S.user.uid }).catch(function () {});
             toast('Saved');
         }).catch(fail);
+    };
+    $('myNameSave').onclick = async function () {
+        var n = $('myName').value.trim().replace(/\s+/g, ' ').slice(0, 40);
+        if (!n) { toast('Type your name first', 4000); $('myName').focus(); return; }
+        this.disabled = true;
+        try {
+            await houseRef().collection('members').doc(S.user.uid).set({
+                name: n,
+                email: S.user.email || '',
+                photo: S.user.photoURL || ''
+            }, { merge: true });
+            await S.user.updateProfile({ displayName: n }).catch(function () {});
+            S.user = auth.currentUser || S.user;
+            fillAccount();
+            fillHouseSheet();
+            toast('Name saved — that is what your household sees now.', 4000);
+        } catch (e) { fail(e); }
+        this.disabled = false;
     };
     $('hLocsSave').onclick = function () {
         var list = $('hLocs').value.split(/[,\n]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 30);
@@ -1258,6 +1377,7 @@
     function byName(a, b) { return (a.name || '').localeCompare(b.name || ''); }
     function card(it, mode) {
         var meta = [it.brand, it.location].filter(Boolean).map(esc).join(' · ');
+        if (it.serial && !isFoodCat(it.category)) meta += (meta ? ' · ' : '') + 'SN ' + esc(it.serial);
         var right;
         if (mode === 'low') {
             meta = (it.qty || 0) + ' left · list at ' + it.lowAt + (it.location ? ' · ' + esc(it.location) : '');
@@ -1272,7 +1392,7 @@
         }
         return '<div class="item">' + picHtml(it) + '<div class="info" data-act="edit" data-id="' + it.id + '"><b>' + esc(it.name) +
             (it.unit && mode !== 'out' ? ' <span class="hint">(' + esc(it.unit) + ')</span>' : '') + '</b><small>' + (meta || '&nbsp;') + '</small>' +
-            (mode === 'out' ? '' : expBadge(it) + gotBadge(it)) + '</div>' + right + '</div>';
+            (mode === 'out' ? '' : expBadge(it) + (isFoodCat(it.category) ? gotBadge(it) : ownedBadge(it))) + '</div>' + right + '</div>';
     }
     function isLow(i) { return i.status !== 'out' && (i.lowAt || 0) > 0 && (i.qty || 0) <= i.lowAt; }
     // Stores: each opens the store's own site/app searching for the item (the store keeps the sale)
@@ -1286,7 +1406,8 @@
         kroger: ['Kroger', 'https://www.kroger.com/search?query='],
         costco: ['Costco', 'https://www.costco.com/s?keyword='],
         amazon: ['Amazon', 'https://www.amazon.com/s?k='],
-        instacart: ['Instacart (any store)', 'https://www.instacart.com/store/s?k=']
+        instacart: ['Instacart (any store)', 'https://www.instacart.com/store/s?k='],
+        doordash: ['DoorDash (delivery)', 'https://www.doordash.com/search/store/']
     };
     // Local stores the household added (near-me search or by name), saved on the household as localStores
     function mapsUrl(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
@@ -1326,15 +1447,39 @@
         // store searches don't understand barcode numbers, so search by name + size (brand included)
         return STORES[k][1] + encodeURIComponent(searchText(it));
     }
+    // Which store a saved link belongs to, so "Open its … page" names the right store
+    // (Amazon links from other countries and the smile. address still count as Amazon).
+    function storeFromLink(u) {
+        var m = /\/\/(?:www\.)?([a-z0-9-]+)\./i.exec(String(u || ''));
+        var host = m ? m[1].toLowerCase() : '';
+        var map = { walmart: 'walmart', samsclub: 'sams', publix: 'publix', dollargeneral: 'dg', target: 'target', aldi: 'aldi', kroger: 'kroger', costco: 'costco', amazon: 'amazon', smile: 'amazon', doordash: 'doordash', instacart: 'instacart' };
+        return map[host] || '';
+    }
+    // A link goes on the shared barcode only if its site really is a known store (walmart.evil.com is not).
+    function sharedStoreLink(u) {
+        var h; try { h = new URL(u).hostname.toLowerCase(); } catch (e) { return false; }
+        return /(^|\.)(walmart|samsclub|publix|dollargeneral|target|kroger|costco|amazon|doordash|instacart)\.com$|(^|\.)aldi\.us$/.test(h);
+    }
+    // Keep a typed link only if it is a web address; a bare "www.walmart.com/ip/…" gets https:// added.
+    // Amazon links always come out carrying the SMLC Associates tag, whoever typed them.
+    function cleanLink(v) {
+        var u = String(v || '').trim();
+        if (!u) return '';
+        if (/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[\/?#]|$)/i.test(u)) u = 'https://' + u;
+        if (!/^https?:\/\//i.test(u)) return '';
+        return window.smlcAmazonTag ? window.smlcAmazonTag(u) : u;
+    }
     async function storePick(it) {
-        var home = storeOf(it), opts = [];
-        if (it.storeLink) opts.push({ label: '🔗 Open its ' + (STORES[home] ? esc(STORES[home][0]) : 'store') + ' page', value: '__link', cls: 'gold' });
+        var home = storeOf(it), linkStore = storeFromLink(it.storeLink), opts = [];
+        if (it.storeLink) opts.push({ label: '🔗 Open its ' + (STORES[linkStore || home] ? esc(STORES[linkStore || home][0]) : 'store') + ' page', value: '__link', cls: 'gold' });
         var list = myStores().slice();
         if (home && STORES[home] && list.indexOf(home) < 0) list.unshift(home);
+        if (linkStore && STORES[linkStore] && list.indexOf(linkStore) < 0) list.unshift(linkStore);
+        if (list.indexOf('amazon') < 0) list.push('amazon');   // most of these can be bought at Amazon too
         if (home) list.sort(function (a, b) { return (b === home) - (a === home); });
         list.forEach(function (k) { opts.push({ label: esc(STORES[k][0]) + (isLocal(k) ? ' <span class="hint">(' + (STORES[k][2].url ? 'website' : 'map') + ')</span>' : '') + (k === home ? ' <span class="hint">(where it\'s from)</span>' : ''), value: k, cls: it.storeLink || k !== home ? 'ghost' : 'gold' }); });
         opts.push({ label: 'Cancel', value: null, cls: 'ghost' });
-        var k = await choice('Find ' + it.name + ' at…', '<p class="hint">Opens the store\'s own site or app, searching for it by name and size. Save the product\'s store page link on the item to go straight to it.</p>' + (list.indexOf('amazon') >= 0 || home === 'amazon' ? '<p class="hint" style="font-size:.75rem">As an Amazon Associate, Support My Local Community earns from qualifying purchases.</p>' : ''), opts);
+        var k = await choice('Find ' + it.name + ' at…', '<p class="hint">Opens the store\'s own site or app, searching for it by name and size.</p>' + (list.indexOf('amazon') >= 0 || home === 'amazon' ? '<p class="hint" style="font-size:.75rem">As an Amazon Associate, Support My Local Community earns from qualifying purchases.</p>' : ''), opts);
         if (!k) return;
         ev('inventory_store_link', { store: k === '__link' ? home || 'link' : k });
         var go = k === '__link' ? it.storeLink : storeUrl(k, it); window.open(window.smlcAmazonTag ? window.smlcAmazonTag(go) : go, '_blank', 'noopener');
@@ -1424,6 +1569,96 @@
     }
     function emptyMsg(icon, msg) { return '<div class="empty"><div class="i">' + icon + '</div>' + msg + '</div>'; }
 
+    // ---------------------------------------------------------------- expiry reminders
+    // A notification on your phone before food goes bad. Everything is worked out on the
+    // phone itself: no server, no keys, works offline and for every household.
+    var RKEY = 'inv_remind';
+    function remindCfg() {
+        var c = lsGet(RKEY) || {};
+        return { on: !!c.on, days: (c.days === 0 || (c.days > 0)) ? +c.days : 3, last: c.last || '' };
+    }
+    function remindSave(c) { lsSet(RKEY, c); }
+    function needSoon(days) {
+        return S.items.filter(function (i) { return i.status !== 'out' && i.name; })
+            .map(function (i) { return { it: i, n: daysUntil(effExp(i)) }; })
+            .filter(function (x) { return x.n !== null && x.n <= days; })
+            .sort(function (a, b) { return a.n - b.n; });
+    }
+    function remindLine(x) {
+        var nm = x.it ? x.it.name : x.name;   // needSoon() gives { it, n }; the saved copy gives { name, n }
+        return nm + (x.n < 0 ? ' (expired)' : x.n === 0 ? ' (today)' : x.n === 1 ? ' (tomorrow)' : ' (' + x.n + ' days)');
+    }
+    function remindBar() {
+        if (!('Notification' in window)) return '';
+        var c = remindCfg(), n = needSoon(c.days).length;
+        if (!c.on) return '<div class="remindbar">🔔 <b>Get a notification before food goes bad.</b>' +
+            '<span class="hint">A notification on this phone, once a day, for anything about to expire. Nothing to sign up for.</span>' +
+            '<button class="gold" data-act="remindOn">Turn on reminders</button></div>';
+        return '<div class="remindbar">🔔 <b>Reminders on</b> — ' + c.days + ' day' + (c.days === 1 ? '' : 's') + ' before anything goes bad' +
+            (n ? ' · ' + n + ' waiting' : '') +
+            '<button class="ghost" data-act="remindDays">Change</button><button class="ghost" data-act="remindOff">Turn off</button></div>';
+    }
+    function remindSw() {
+        if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return Promise.resolve(null);
+        return navigator.serviceWorker.getRegistration().catch(function () { return null; });
+    }
+    function remindNote(list, total) {
+        var title = total + ' thing' + (total > 1 ? 's are' : ' is') + ' about to go bad';
+        var body = list.slice(0, 4).map(remindLine).join(' · ') + (total > 4 ? ' · and ' + (total - 4) + ' more' : '');
+        var icon = new URL('../icons/icon-192.png', location.href).href;
+        var opts = { body: body, tag: 'inv-expiry', renotify: true, icon: icon, badge: icon, data: { url: new URL('index.html?tab=exp', location.href).href } };
+        return remindSw().then(function (reg) {
+            if (reg && reg.showNotification) return reg.showNotification(title, opts);
+            if (typeof Notification === 'function') new Notification(title, opts);
+        }).catch(function () {});
+    }
+    // A copy is kept where the phone's background helper can read it, so a reminder can still
+    // arrive when the app is closed (on phones that allow it). 'day' = the last day it was shown.
+    function remindIdb(val) {
+        return new Promise(function (res) {
+            var r = indexedDB.open('smlc-offline', 1);
+            r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+            r.onsuccess = function () {
+                try {
+                    var t = r.result.transaction('kv', 'readwrite');
+                    t.objectStore('kv').put(val, 'inv_reminders');
+                    t.oncomplete = res; t.onerror = res; t.onabort = res;
+                } catch (e) { res(); }
+            };
+            r.onerror = function () { res(); };
+        }).catch(function () {});
+    }
+    var remindChecked = 0;
+    function maybeRemind(force) {
+        var c = remindCfg();
+        if (!c.on || !S.hid || !('Notification' in window) || Notification.permission !== 'granted') return;
+        var today = dateStr(new Date());
+        if (!force && (c.last === today || Date.now() - remindChecked < 300000)) return;
+        remindChecked = Date.now();
+        var all = needSoon(c.days);
+        remindIdb({ day: all.length ? today : '', total: all.length, items: all.slice(0, 8).map(function (x) { return { name: x.it.name, n: x.n }; }) });
+        if (!all.length) return;
+        c.last = today; remindSave(c);
+        remindNote(all, all.length);
+        ev('inventory_reminder', { n: all.length });
+    }
+    async function remindAsk() {
+        // permission is asked for first, straight from the tap: iPhone only allows it then
+        var perm = 'granted';
+        try { if (Notification.permission !== 'granted') perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; }
+        if (perm !== 'granted') { toast('Notifications are blocked for this site. Allow them in the browser (the padlock by the address), then tap again. On an iPhone, add the app to your home screen first.', 8000); return; }
+        var d = await choice('🔔 When should I warn you?', '<p>One notification a day while something is about to go bad. You can change it any time.</p>',
+            [{ label: '1 day before', value: 1 }, { label: '3 days before', value: 3, cls: 'gold' }, { label: '1 week before', value: 7 }, { label: 'Cancel', value: null, cls: 'ghost' }]);
+        if (d === null) return;
+        var c = remindCfg(); c.on = true; c.days = +d; c.last = ''; remindSave(c);
+        try {
+            var reg = await remindSw();
+            if (reg && reg.periodicSync) await reg.periodicSync.register('inv-expiry', { minInterval: 12 * 3600 * 1000 }).catch(function () {});
+        } catch (e) {}
+        render(); maybeRemind(true);
+        toast('Reminders on — ' + d + ' day' + (d === 1 ? '' : 's') + ' before', 4000);
+    }
+
     function render() {
         var inH = S.items.filter(function (i) { return i.status !== 'out'; });
         var out = S.items.filter(function (i) { return i.status === 'out'; });
@@ -1450,6 +1685,7 @@
                 h += '<h2 class="group">' + esc(l) + ' <span class="badge gray">' + groups[l].length + '</span></h2><div class="grid">' + groups[l].map(function (i) { return card(i, 'in'); }).join('') + '</div>';
             });
         } else if (S.tab === 'exp') {
+            var bar = remindBar();
             var withDate = inH.filter(function (i) { return effExp(i); }).filter(matches).sort(function (a, b) { return effExp(a) < effExp(b) ? -1 : 1; });
             var bad = withDate.filter(function (i) { return daysUntil(effExp(i)) < 0; });
             var soon = withDate.filter(function (i) { var n = daysUntil(effExp(i)); return n >= 0 && n <= 7; });
@@ -1457,7 +1693,7 @@
             if (bad.length) h += '<h2 class="group">Already expired <span class="badge bad">' + bad.length + '</span> <button class="act danger" data-act="outAllExpired" style="margin-left:auto;padding:.35em .8em;font-size:.78rem;text-transform:none">Mark all out</button></h2><div class="grid">' + bad.map(function (i) { return card(i, 'in'); }).join('') + '</div>';
             if (soon.length) h += '<h2 class="group">This week <span class="badge warn">' + soon.length + '</span></h2><div class="grid">' + soon.map(function (i) { return card(i, 'in'); }).join('') + '</div>';
             if (later.length) h += '<h2 class="group">Later</h2><div class="grid">' + later.map(function (i) { return card(i, 'in'); }).join('') + '</div>';
-            if (!h) h = emptyMsg('✅', 'Nothing with an expiration date yet.<br>Add a date when you scan things in, and they show up here before they go bad.');
+            h = bar + (h || emptyMsg('✅', 'Nothing with an expiration date yet.<br>Add a date when you scan things in, and they show up here before they go bad.'));
         } else if (S.tab === 'out') {
             var o = out.filter(matches).sort(function (a, b) { return (b.outAt && b.outAt.seconds || 9e9) - (a.outAt && a.outAt.seconds || 9e9); });
             var lw = low.filter(matches).sort(byName);
@@ -1475,6 +1711,7 @@
             }).join('') + '</div>' : emptyMsg('🕘', 'No activity yet.');
         }
         $('list').innerHTML = h;
+        maybeRemind();
     }
 
     $('list').onclick = async function (e) {
@@ -1495,6 +1732,8 @@
             return;
         }
         if (b.dataset.act === 'shareList') { shareList(); return; }
+        if (b.dataset.act === 'remindOn' || b.dataset.act === 'remindDays') { remindAsk(); return; }
+        if (b.dataset.act === 'remindOff') { var rc = remindCfg(); rc.on = false; remindSave(rc); render(); toast('Reminders off'); return; }
         if (b.dataset.act === 'pickStores') { pickStores(); return; }
         if (b.dataset.act === 'outAllExpired') {
             var ex = S.items.filter(function (i) { return i.status !== 'out' && daysUntil(effExp(i)) < 0; });
@@ -1578,13 +1817,16 @@
         $('fLow').value = src.lowAt || 0;
         $('fKeep').value = src.keepDays || 0;
         var st = src.store || guessStore(src);
-        $('fStore').innerHTML = '<option value="">—</option>' + Object.keys(STORES).filter(function (k) { return k !== 'instacart'; })
+        $('fStore').innerHTML = '<option value="">—</option>' + Object.keys(STORES).filter(function (k) { return k !== 'instacart' && k !== 'doordash'; })
             .map(function (k) { return '<option value="' + k + '"' + (k === st ? ' selected' : '') + '>' + esc(STORES[k][0]) + '</option>'; }).join('');
         $('fLink').value = src.storeLink || '';
         $('fOpened').value = o.restock ? '' : (src.openedOn || '');
         var gt = it && (it.gotAt || it.addedAt);
         $('fGot').value = (gt && gt.toDate && !o.restock) ? dateStr(gt.toDate()) : dateStr(new Date());
         editing.gotWas = $('fGot').value;
+        $('fSerial').value = src.serial || '';
+        $('fPurchased').value = o.restock ? dtLocal(src.purchasedAt) : dtLocal(it ? (it.purchasedAt || it.gotAt || it.addedAt) : null);   // older items keep their real date
+        ownBox();
         goesBadHint();
         $('fGotWho').textContent = it ? 'First added' + (it.addedBy ? ' by ' + it.addedBy : '') + (it.addedAt && it.addedAt.toDate ? ' on ' + it.addedAt.toDate().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '') : '';
         $('itemSave').textContent = o.restock ? 'Put back in the house' : it ? 'Save' : 'Add it';
@@ -1659,9 +1901,26 @@
         $('fGoesBad').textContent = e ? 'Goes bad: ' + niceDate(e) + (keep && !$('fExp').value ? '' : keep ? ' (whichever comes first)' : '') : '';
     }
     ['fKeep', 'fOpened', 'fExp', 'fGot'].forEach(function (k) { $(k).addEventListener('input', goesBadHint); $(k).addEventListener('change', goesBadHint); });
+    // Things you keep (not food): when it was bought and its serial number.
+    // Left blank, "bought" starts as right now, so the age of the item is always known.
+    function ownBox() {
+        var keep = !isFoodCat($('fCat').value);
+        $('ownBox').hidden = !keep;
+        if (!keep) { $('fOwnedHint').textContent = ''; return; }
+        if (!$('fPurchased').value) $('fPurchased').value = dtLocal(new Date());
+        var t = $('fPurchased').value ? new Date($('fPurchased').value) : null;
+        if (!t || isNaN(t.getTime())) { $('fOwnedHint').textContent = ''; return; }
+        var n = Math.floor((Date.now() - t.getTime()) / 86400000);
+        $('fOwnedHint').textContent = (n < 0 ? 'That date is in the future' : n === 0 ? 'Bought today' : 'Bought ' + t.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' + ownedText(t));
+    }
+    $('fCat').onchange = ownBox;
+    $('fPurchased').addEventListener('input', ownBox);
+    $('fPurchased').addEventListener('change', ownBox);
     function guessLoc(cat) {
         var L = locs(), pick = function (re) { for (var i = 0; i < L.length; i++) if (re.test(L[i])) return L[i]; return null; };
-        var m = { 'Frozen': /freez/i, 'Fresh food': /fridge|refrig/i, 'Drinks': /fridge|pantry/i, 'Cleaning': /laundry|clean/i, 'Personal care': /bath/i, 'Medicine': /bath|medic/i, 'Paper goods': /storage|garage|bath/i };
+        var m = { 'Frozen': /freez/i, 'Fresh food': /fridge|refrig/i, 'Drinks': /fridge|pantry/i, 'Seasoning': /season|cabinet|pantry/i, 'Cleaning': /laundry|clean/i, 'Personal care': /bath/i, 'Medicine': /bath|medic/i, 'Paper goods': /storage|garage|bath/i,
+            'Electronics': /garage|storage|other/i, 'Appliances': /garage|storage|kitchen/i, 'Tools': /garage|storage/i,
+            'Furniture': /other|garage|storage/i, 'Clothing': /bath|other/i };
         return (m[cat] && pick(m[cat])) || pick(/pantry/i) || L[0];
     }
     $('itemForm').onclick = function (e) {
@@ -1669,6 +1928,8 @@
         if (kp) { $('fKeep').value = kp.dataset.keep; goesBadHint(); return; }
         var op = e.target.closest('[data-open]');
         if (op) { if (op.dataset.open === '') $('fOpened').value = ''; else $('fOpened').value = dateStr(new Date()); goesBadHint(); return; }
+        var bq = e.target.closest('[data-buy]');
+        if (bq) { $('fPurchased').value = dtLocal(new Date()); ownBox(); return; }
         var g = e.target.closest('[data-got]');
         if (g) { var gd = new Date(); gd.setDate(gd.getDate() - (+g.dataset.got)); $('fGot').value = dateStr(gd); return; }
         var d = e.target.closest('[data-exp]');
@@ -1697,8 +1958,9 @@
             lowAt: Math.max(0, parseInt($('fLow').value, 10) || 0),
             keepDays: Math.max(0, parseInt($('fKeep').value, 10) || 0),
             store: $('fStore').value || '',
-            storeLink: /^https:\/\//i.test($('fLink').value.trim()) ? (window.smlcAmazonTag ? window.smlcAmazonTag($('fLink').value.trim()) : $('fLink').value.trim()) : '',
+            storeLink: cleanLink($('fLink').value),
             openedOn: $('fOpened').value || '',
+            serial: isFoodCat($('fCat').value) ? '' : $('fSerial').value.trim(),
             caseBarcode: $('fIsCase').checked ? $('fCaseCode').value.replace(/\s/g, '') : '',
             caseSize: $('fIsCase').checked ? Math.max(1, parseInt($('fCaseSize').value, 10) || 1) : 0
         };
@@ -1711,6 +1973,12 @@
         if (gotTs === 'same') { /* unchanged */ }
         else if (gotTs) data.gotAt = gotTs;      // a day you picked
         else data.gotAt = TS();                  // today
+        // non-food: the exact moment it was bought (date and time), kept even when the item is edited
+        if (!isFoodCat(data.category)) {
+            var bp = $('fPurchased').value;
+            if (bp) data.purchasedAt = firebase.firestore.Timestamp.fromDate(new Date(bp));
+            else if (editing.item && editing.item.purchasedAt) data.purchasedAt = '';
+        } else { data.serial = ''; data.purchasedAt = ''; }
         if (it && editing.restock) {
             data.status = 'in'; data.outReason = ''; data.qty = data.qty || 1; if (!data.gotAt) data.gotAt = TS();
             p = itemsRef().doc(it.id).update(data); logIt('restocked', data);
@@ -1735,7 +2003,10 @@
             p = itemsRef().add(data); logIt('added', data, data.qty > 1 ? data.qty + ' ' + (data.unit || '') : '');
             ev('inventory_item_added', { source: editing.source || 'manual' });
         }
-        p.catch(fail);
+        var saveLabel = (it && !editing.restock ? 'Saved ' : (editing.restock ? 'Put back ' : 'Added ')) + name;
+        saveWithProof(saveLabel, p, function () {
+            return (it ? itemsRef().doc(it.id).update(data) : itemsRef().add(data));
+        });
         // remember the barcode's label for next time (shared)
         if (isAdmin() && $('fTrust').checked) {
             var tcode = data.caseBarcode || data.barcode;
@@ -1744,10 +2015,12 @@
                 caseSize: data.caseBarcode ? data.caseSize : 0, image: editing.image }).then(function () { toast('⭐ Saved as a trusted product', 3000); }).catch(fail);
         } else if (editing.source !== 'saved' || name !== editing.origName || data.caseBarcode) {
             var lab = { name: name, brand: data.brand, category: data.category, image: data.image, savedAt: TS() };
+            // A store page belongs to the product, not to one person's list: when someone has the link,
+            // it is saved on the barcode itself, so the next person who scans it gets it already filled in.
+            if (data.storeLink && sharedStoreLink(data.storeLink)) { lab.link = data.storeLink; lab.store = data.store || ''; }   // only real store sites are shared with everyone
             if (data.barcode) col('barcodes').doc(labelId(data.barcode)).set(Object.assign({ barcode: data.barcode }, lab), { merge: true }).catch(function () {});
             if (data.caseBarcode) col('barcodes').doc(labelId(data.caseBarcode)).set(Object.assign({ barcode: data.caseBarcode }, lab, { caseSize: data.caseSize, itemBarcode: data.barcode || '' }), { merge: true }).catch(function () {});
         }
-        toast((it && !editing.restock ? 'Saved ' : 'Added ') + name, 0, true);
         closeSheet('item', true);
     };
     $('addManualBtn').onclick = $('addManualBtn2').onclick = function () { itemSheet({ prefill: {} }); };
@@ -1757,12 +2030,16 @@
         ['world.openfoodfacts.org', null], ['world.openbeautyfacts.org', 'Personal care'],
         ['world.openproductsfacts.org', 'Cleaning'], ['world.openpetfoodfacts.org', 'Pet']
     ];
+    // The word list from the product database. One entry there ("plant-based foods and beverages")
+    // contains "beverage", so that one is dropped first; otherwise half the shop reads as Drinks.
     function catFromTags(tags, fallback) {
-        var t = (tags || []).join(' ');
-        if (/frozen/.test(t)) return 'Frozen';
-        if (/beverage|drink|water|juice|soda|coffee|tea/.test(t)) return 'Drinks';
-        if (/snack|chip|cookie|biscuit|candy|chocolate|sweet/.test(t)) return 'Snacks';
-        if (/dairy|milk|cheese|yogurt|egg|meat|fresh|fruit|vegetable/.test(t)) return 'Fresh food';
+        var t = (tags || []).join(' ').toLowerCase().replace(/plant-based-foods-and-beverages/g, ' ');
+        if (/\bfrozen\b/.test(t)) return 'Frozen';
+        if (/\b(dair(y|ies)|milks?|cheeses?|yogurts?|eggs?|meats?|poultry|fish|seafood|fresh-foods?|fruits?|vegetables?)\b/.test(t)) return 'Fresh food';
+        if (/\b(crisps?|chips?|potato-chips|crackers?|popcorn|pretzels?)\b/.test(t)) return 'Snacks';   // crisps are tagged with salt and vinegar too
+        if (/\b(beverages?|drinks?|waters?|juices?|sodas?|coffees?|teas?)\b/.test(t)) return 'Drinks';
+        if (/\b(seasonings?|spices?|spice|condiments?|salts?|peppers?|herbs?|oregano|cumin|paprika|vinegar|sauces?|dressings?)\b/.test(t)) return 'Seasoning';
+        if (/\b(snacks?|cookies?|biscuits?|cand(y|ies)|chocolates?|sweets?)\b/.test(t)) return 'Snacks';
         return fallback || 'Food';
     }
     function labelId(code) { return String(code).replace(/\//g, '%2F').slice(0, 300); }
@@ -1788,6 +2065,34 @@
                          image: pr.image_front_small_url || pr.image_small_url || '', barcode: code, source: 'found',
                          from: { 'world.openfoodfacts.org': 'Open Food Facts', 'world.openbeautyfacts.org': 'Open Beauty Facts', 'world.openproductsfacts.org': 'Open Products Facts', 'world.openpetfoodfacts.org': 'Open Pet Food Facts' }[host] || host };
             });
+    }
+    // Optional: the Product Lookup Apps Script in apps-script/ProductLookup.gs. After it is deployed as a
+    // web app, paste its /exec URL between the quotes — the keys stay in the Key Vault and never reach
+    // this page. Left empty, the page uses the free lists and the relay below, as it does today.
+    var LOOKUP_URL = '';
+    function scriptLookup(code) {
+        // asked with ?callback=… so the answer arrives as a script: Apps Script needs no CORS handshake
+        if (!LOOKUP_URL || !/^\d{8,14}$/.test(code)) return Promise.resolve(null);
+        return new Promise(function (resolve) {
+            var cb = '__smlcLU' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+            var s = document.createElement('script'), done = false;
+            var t = setTimeout(function () { finish(null); }, 9000);
+            function finish(v) {
+                if (done) return; done = true;
+                clearTimeout(t);
+                try { delete window[cb]; } catch (e) { window[cb] = null; }
+                if (s.parentNode) s.parentNode.removeChild(s);
+                resolve(v);
+            }
+            window[cb] = function (j) {
+                if (!j || !j.found || !j.name) return finish(null);
+                finish({ name: j.name, brand: j.brand || '', category: j.category || 'Other',
+                         image: j.image || '', barcode: code, source: 'found', from: j.source || 'product lookup' });
+            };
+            s.onerror = function () { finish(null); };
+            s.src = LOOKUP_URL + (LOOKUP_URL.indexOf('?') < 0 ? '?' : '&') + 'upc=' + encodeURIComponent(code) + '&callback=' + cb;
+            document.head.appendChild(s);
+        });
     }
     // SMLC product lookup relay: the big product databases (retailerapi, UPCitemdb) only
     // answer servers, so this relay does the lookup and hands back the name, brand and picture.
@@ -1845,7 +2150,7 @@
             if (t.image && t.image !== it.image) upd.image = t.image;
             if (t.brand && t.brand !== it.brand) upd.brand = t.brand;
             if (t.store && !it.store) upd.store = t.store;
-            if (t.storeLink && !it.storeLink) upd.storeLink = t.storeLink;
+            if (t.storeLink && t.storeLink !== it.storeLink) upd.storeLink = t.storeLink;   // one page per product: the barcode's link wins
             if (Object.keys(upd).length) {
                 upd.updatedAt = TS(); upd.updatedBy = 'trusted list';
                 itemsRef().doc(it.id).update(upd).catch(function () {});
@@ -1876,6 +2181,18 @@
         }
         var list = await loadTrusted();
         for (var j = 0; j < keys.length; j++) { var t = list[keys[j]]; if (t && t.name) return fromJson(t, code); }
+        // A camera (or a person copying the digits) can lose the odd digit off a barcode. If what we
+        // have is a run of 8+ digits sitting inside a known barcode, use it when exactly one product matches.
+        if (/^\d{8,11}$/.test(code)) {
+            var hit = null, seen = [];
+            Object.keys(list).forEach(function (k) {
+                var t = list[k];
+                if (k === '_about' || !t || !t.name) return;
+                var found = k.indexOf(code) >= 0 || (t.alsoCodes || []).some(function (c) { return String(c).indexOf(code) >= 0; });
+                if (found && seen.indexOf(t) < 0) { seen.push(t); hit = hit ? 'many' : t; }
+            });
+            if (hit && hit !== 'many') return fromJson(hit, code);
+        }
         return null;
     }
     // shrink a picture to a JPEG data URL (stored inside the Firestore record)
@@ -1935,8 +2252,8 @@
             var s = await col('barcodes').doc(labelId(code)).get();
             if (s.exists && s.data().name) {
                 var d = s.data();
-                return d.caseSize ? { name: d.name, brand: d.brand, category: d.category, image: d.image, caseBarcode: code, caseSize: d.caseSize, qty: d.caseSize, barcode: d.itemBarcode || '', source: 'saved', from: 'a label someone typed' }
-                                  : { name: d.name, brand: d.brand, category: d.category, image: d.image, barcode: code, source: 'saved', from: 'a label someone typed' };
+                return d.caseSize ? { name: d.name, brand: d.brand, category: d.category, image: d.image, store: d.store || '', storeLink: d.link || '', caseBarcode: code, caseSize: d.caseSize, qty: d.caseSize, barcode: d.itemBarcode || '', source: 'saved', from: 'a label someone typed' }
+                                  : { name: d.name, brand: d.brand, category: d.category, image: d.image, store: d.store || '', storeLink: d.link || '', barcode: code, source: 'saved', from: 'a label someone typed' };
             }
         } catch (e) {}
         // 4) free public product lists, all asked at the same time; first match wins
@@ -1945,6 +2262,7 @@
         var jobs = [];
         OFF.forEach(function (o) { variants.forEach(function (v) { jobs.push(offLookup(o[0], o[1], v, code)); }); });
         jobs.push(relayLookup(code));
+        if (LOOKUP_URL) jobs.push(scriptLookup(code));
         var hit = await firstHit(jobs, 7000);
         if (hit) return hit;
         return { name: '', barcode: code, source: 'new', maybeCase: /^\d{14}$/.test(code) };
@@ -2448,8 +2766,32 @@
         }).catch(function () {});
     }
     setInterval(checkForUpdate, 180000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkForUpdate(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkForUpdate(); maybeRemind(); } });
     window.addEventListener('focus', checkForUpdate);
+
+    // ---- tap a product picture to see it big (at the store, checking what it looks like)
+    (function () {
+        var box = $('picView'), big = $('picViewImg'), cap = $('picViewCap');
+        function shut() { box.classList.remove('on'); box.setAttribute('aria-hidden', 'true'); big.removeAttribute('src'); cap.textContent = ''; }
+        function show(src, label) {
+            if (!src) return;
+            big.src = src; cap.textContent = label || '';
+            box.classList.add('on'); box.setAttribute('aria-hidden', 'false');
+        }
+        window.showPic = show;
+        box.addEventListener('click', shut);
+        $('picViewClose').addEventListener('click', function (e) { e.stopPropagation(); shut(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.keyCode === 27) shut(); });
+        // any product picture, in a list row or at the top of an item card, opens it big
+        document.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('pic') || !t.closest) return;
+            var card = t.closest('.item') || t.closest('.prodhead');
+            var nm = card && card.querySelector('b') ? card.querySelector('b').textContent : '';
+            e.preventDefault(); e.stopPropagation();
+            show(t.currentSrc || t.src, nm);
+        }, true);
+    })();
 
     // re-render once a minute so "x min ago" and expiration badges stay current
     setInterval(function () { if (S.hid && !document.hidden) render(); }, 60000);
