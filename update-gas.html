@@ -839,9 +839,8 @@
     if (customRedirect && safeRedirect) {
         linkElement.href = safeRedirect;
         footerElement.textContent = "Click for more information";
-        if (customRedirect.startsWith('http://') || customRedirect.startsWith('https://')) {
-            linkElement.target = "main-content-window";
-        }
+        // Absolute links open in the main window; relative ones still break out of an embedding frame
+        linkElement.target = /^https?:\/\//i.test(customRedirect) ? "main-content-window" : "_parent";
     }
 
     let currentSlideIndex = 0;
