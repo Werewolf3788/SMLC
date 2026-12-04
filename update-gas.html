@@ -683,7 +683,7 @@
                         <span class="live-indicator"></span> Live Update
                     </div>
 
-                    <a id="dynamic-billboard-link" href="./price-update.html" target="_parent" class="billboard-link">
+                    <a id="dynamic-billboard-link" href="#station-selector" class="billboard-link">
                         <div class="billboard-frame">
                             <div class="brand-overlay">S & K Ventures, Inc. • Digital Advertising</div>
                             <div id="fuel-screen" class="digital-screen">
@@ -839,9 +839,8 @@
     if (customRedirect && safeRedirect) {
         linkElement.href = safeRedirect;
         footerElement.textContent = "Click for more information";
-        if (customRedirect.startsWith('http://') || customRedirect.startsWith('https://')) {
-            linkElement.target = "main-content-window";
-        }
+        // Absolute links open in the main window; relative ones still break out of an embedding frame
+        linkElement.target = /^https?:\/\//i.test(customRedirect) ? "main-content-window" : "_parent";
     }
 
     let currentSlideIndex = 0;
