@@ -320,7 +320,10 @@ JS;
         $cfg = array('base' => $s['source'], 'pages' => (object) $map,
                      'sw' => $s['app'] ? home_url('/?smlc_asset=sw') : '', 'manifest' => $s['app'] ? home_url('/?smlc_asset=manifest') : '');
         wp_add_inline_script('smlc-wp-config', 'window.SMLC_WP=' . wp_json_encode($cfg) . ';' . self::link_fixer_js());
-        if ($s['app']) wp_enqueue_script('smlc-app', $s['source'] . 'smlc-app.js', array('smlc-wp-config'), self::VERSION, false);
+        if ($s['app']) {
+            wp_enqueue_script('smlc-amazon-tag', $s['source'] . 'smlc-amazon-tag.js', array(), self::VERSION, false);
+            wp_enqueue_script('smlc-app', $s['source'] . 'smlc-app.js', array('smlc-wp-config', 'smlc-amazon-tag'), self::VERSION, false);
+        }
         if ($s['offers_everywhere']) wp_enqueue_script('smlc-offers', $s['source'] . 'smlc-offers.js', array('smlc-wp-config'), self::VERSION, true);
     }
 

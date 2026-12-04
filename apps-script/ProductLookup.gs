@@ -23,7 +23,7 @@ var CACHE_SECONDS = 6 * 60 * 60;   // a barcode's product data does not change h
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
-  var cb = p.callback || '';
+  var cb = /^[A-Za-z_$][\w$]{0,63}$/.test(p.callback || '') ? p.callback : '';   // a name only, never script
 
   if (p.status) {
     return reply({
@@ -245,7 +245,7 @@ function usda(code) {
   for (var i = 0; i < foods.length; i++) {
     var f = foods[i] || {};
     var gtin = String(f.gtinUpc || '').replace(/\D/g, '');
-    if (gtin && gtin !== code && gtin !== '0' + code && code !== '0' + gtin) continue;   // must be this product
+    if (!gtin || gtin !== code && gtin !== '0' + code && code !== '0' + gtin) continue;   // must be this product
     if (!f.description) continue;
     var cat = classify((f.foodCategory || '') + ' ' + f.description);
     if (cat === 'Other') cat = 'Food';        // it came from the food database, so it is food

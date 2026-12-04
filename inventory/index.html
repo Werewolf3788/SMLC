@@ -1454,6 +1454,11 @@
         var map = { walmart: 'walmart', samsclub: 'sams', publix: 'publix', dollargeneral: 'dg', target: 'target', aldi: 'aldi', kroger: 'kroger', costco: 'costco', amazon: 'amazon', smile: 'amazon', doordash: 'doordash', instacart: 'instacart' };
         return map[host] || '';
     }
+    // A link goes on the shared barcode only if its site really is a known store (walmart.evil.com is not).
+    function sharedStoreLink(u) {
+        var h; try { h = new URL(u).hostname.toLowerCase(); } catch (e) { return false; }
+        return /(^|\.)(walmart|samsclub|publix|dollargeneral|target|kroger|costco|amazon|doordash|instacart)\.com$|(^|\.)aldi\.us$/.test(h);
+    }
     // Keep a typed link only if it is a web address; a bare "www.walmart.com/ip/…" gets https:// added.
     // Amazon links always come out carrying the SMLC Associates tag, whoever typed them.
     function cleanLink(v) {
@@ -2011,7 +2016,7 @@
             var lab = { name: name, brand: data.brand, category: data.category, image: data.image, savedAt: TS() };
             // A store page belongs to the product, not to one person's list: when someone has the link,
             // it is saved on the barcode itself, so the next person who scans it gets it already filled in.
-            if (data.storeLink) { lab.link = data.storeLink; lab.store = data.store || ''; }
+            if (data.storeLink && sharedStoreLink(data.storeLink)) { lab.link = data.storeLink; lab.store = data.store || ''; }   // only real store sites are shared with everyone
             if (data.barcode) col('barcodes').doc(labelId(data.barcode)).set(Object.assign({ barcode: data.barcode }, lab), { merge: true }).catch(function () {});
             if (data.caseBarcode) col('barcodes').doc(labelId(data.caseBarcode)).set(Object.assign({ barcode: data.caseBarcode }, lab, { caseSize: data.caseSize, itemBarcode: data.barcode || '' }), { merge: true }).catch(function () {});
         }
