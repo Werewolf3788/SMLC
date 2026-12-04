@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SMLC Live Gas Prices - Screen</title>
+<!--
+  Live Clay County gas prices, read-only, sized to fill whatever it is shown in:
+  an <iframe> on another website, a browser on a digital sign, or a full-screen TV.
+  Address options (all optional):
+    ?town=flora        only one town (flora, louisville, clay-city, xenia)
+    ?seconds=8         seconds per station (default 6)
+    ?brand=0           hide the S & K Ventures top/bottom bars
+  Prices come live from the same Firebase list that update-gas.html writes, so
+  every copy of this page updates by itself. Needs smlc-stations.js next to it.
+-->
+<style>
+  :root{--gold:#ffc929;--red:#3e0100;--led-red:#ff3b3b;--led-grn:#39ff14}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  #frame{position:fixed;inset:0;display:flex;flex-direction:column;background:#111}
+  .bar{background:var(--red);color:var(--gold);font-weight:700;text-align:center;letter-spacing:.1em;
+       font-size:4vmin;padding:1.6vmin 1vmin;border:0 solid var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #top{border-bottom-width:.5vmin} #bottom{border-top-width:.5vmin}
+  body.nobrand .bar{display:none}
+  #screen{position:relative;flex:1;background:#000;overflow:hidden}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+         opacity:0;transition:opacity .8s ease-in-out;padding:2vmin;box-sizing:border-box}
+  .slide.on{opacity:1}
+  .town{color:var(--gold);font-weight:700;letter-spacing:.15em;font-size:7vmin;text-shadow:0 0 1.5vmin rgba(255,201,41,.6)}
+  .logo{height:16vmin;max-width:60vw;margin:2vmin 0;display:flex;align-items:center;justify-content:center}
+  .logo img{max-height:100%;max-width:100%;object-fit:contain;border-radius:.8vmin}
+  .logo img.white{background:#fff;padding:1vmin 2.5vmin}
+  .logo .name{display:none;color:#fff;font-weight:900;font-size:6vmin;border:1px solid #444;padding:1vmin 3vmin}
+  .row{width:80%;display:flex;justify-content:space-between;align-items:center}
+  .label{color:var(--gold);font-weight:700;letter-spacing:.1em;font-size:4.5vmin}
+  .price{font-family:'Courier New',Courier,monospace;font-weight:700;font-size:11vmin;line-height:1.1}
+  .grn{color:var(--led-grn);text-shadow:0 0 2vmin #228b22}
+  .red{color:var(--led-red);text-shadow:0 0 2vmin #f00}
+  .many .price{font-size:8vmin} .many .logo{height:11vmin;margin:1vmin 0}
+  .when{color:var(--gold);opacity:.75;font-size:2.8vmin;font-weight:600;text-transform:uppercase;margin-top:1.5vmin}
+  #msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:700;font-size:5vmin}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div class="bar" id="top">S &amp; K Ventures, Inc. &bull; Digital Advertising</div>
+  <div id="screen"><div id="msg">SYNCING...</div></div>
+  <div class="bar" id="bottom">Live Clay County Gas Prices &bull; SupportMyLocalCommunity.com</div>
+</div>
+
+<script src="smlc-stations.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const town = (params.get('town') || '').toLowerCase();
+  const secs = Math.max(2, parseInt(params.get('seconds'), 10) || 6);
+  if (params.get('brand') === '0') document.body.classList.add('nobrand');
+
+  const STATIONS = window.SMLC_STATIONS, GRADES = window.SMLC_GRADES;
+  const screen = document.getElementById('screen');
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const show = t => { screen.innerHTML = '<div id="msg">' + esc(t) + '</div>'; };
+
+  // Same public web config as update-gas.html (a Firebase web key is meant to be public)
+  const app = firebase.initializeApp({
+    apiKey: "AIzaSyBYPbGWDhPUnCSnPWDP9wtiKe2P5WpinXg",
+    authDomain: "smlc-fuel-monitor.firebaseapp.com",
+    databaseURL: "https://smlc-fuel-monitor-default-rtdb.firebaseio.com",
+    projectId: "smlc-fuel-monitor"
+  }, 'SMLCGasScreen');
+
+  let timer = null, idx = 0;
+  function render(data) {
+    clearInterval(timer);
+    const ids = Object.keys(STATIONS).filter(id => !town || STATIONS[id].town === town);
+    if (!ids.length) return show('No stations for "' + town + '"');
+    screen.innerHTML = ids.map(id => {
+      const c = STATIONS[id], p = data[id] || {};
+      const has = k => p[k] && p[k] !== '0';
+      // Regular + Diesel always show; other grades only once a price is posted
+      const rows = GRADES.filter(g => g.key === 'reg' || g.key === 'dsl' || has(g.key));
+      return '<div class="slide' + (rows.length > 2 ? ' many' : '') + '">' +
+        '<div class="town">' + esc(c.display.toUpperCase()) + ', IL</div>' +
+        '<div class="logo"><img src="' + esc(window.smlcLogoUrl(c.logo)) + '" alt="' + esc(c.name) + '"' + (c.whiteBg ? ' class="white"' : '') +
+          ' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="name">' + esc(c.name) + '</div></div>' +
+        rows.map(g => '<div class="row"><span class="label">' + g.label + '</span><span class="price ' + (g.key === 'dsl' ? 'red' : 'grn') + '">' +
+          (has(g.key) ? esc(p[g.key]) : '---') + '</span></div>').join('') +
+        '<div class="when">Updated: ' + esc(p.date || 'PENDING') + '</div></div>';
+    }).join('');
+    const slides = screen.querySelectorAll('.slide');
+    const step = () => { slides.forEach(s => s.classList.remove('on')); slides[idx % slides.length].classList.add('on'); idx++; };
+    idx = idx % slides.length; step();
+    if (slides.length > 1) timer = setInterval(step, secs * 1000);
+  }
+
+  // Keep the last good prices so a sign keeps showing something if the internet drops
+  const KEY = 'smlc_gas_screen_cache';
+  try { const c = localStorage.getItem(KEY); if (c) render(JSON.parse(c)); } catch (e) {}
+  app.database().ref('fuel_prices').on('value', snap => {
+    const val = snap.val();
+    if (!val) { if (!screen.querySelector('.slide')) show('Prices unavailable'); return; }
+    try { localStorage.setItem(KEY, JSON.stringify(val)); } catch (e) {}
+    render(val);
+  }, () => { if (!screen.querySelector('.slide')) show('Prices unavailable'); });
+})();
+</script>
+</body>
+</html>
