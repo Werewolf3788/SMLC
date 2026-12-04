@@ -1579,7 +1579,8 @@
             .sort(function (a, b) { return a.n - b.n; });
     }
     function remindLine(x) {
-        return x.name + (x.n < 0 ? ' (expired)' : x.n === 0 ? ' (today)' : x.n === 1 ? ' (tomorrow)' : ' (' + x.n + ' days)');
+        var nm = x.it ? x.it.name : x.name;   // needSoon() gives { it, n }; the saved copy gives { name, n }
+        return nm + (x.n < 0 ? ' (expired)' : x.n === 0 ? ' (today)' : x.n === 1 ? ' (tomorrow)' : ' (' + x.n + ' days)');
     }
     function remindBar() {
         if (!('Notification' in window)) return '';
@@ -1818,7 +1819,7 @@
         $('fGot').value = (gt && gt.toDate && !o.restock) ? dateStr(gt.toDate()) : dateStr(new Date());
         editing.gotWas = $('fGot').value;
         $('fSerial').value = src.serial || '';
-        $('fPurchased').value = o.restock ? dtLocal(src.purchasedAt) : dtLocal(it ? it.purchasedAt : null);
+        $('fPurchased').value = o.restock ? dtLocal(src.purchasedAt) : dtLocal(it ? (it.purchasedAt || it.gotAt || it.addedAt) : null);   // older items keep their real date
         ownBox();
         goesBadHint();
         $('fGotWho').textContent = it ? 'First added' + (it.addedBy ? ' by ' + it.addedBy : '') + (it.addedAt && it.addedAt.toDate ? ' on ' + it.addedAt.toDate().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '') : '';
