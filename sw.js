@@ -13,7 +13,7 @@
      isn't a plain GET request.
    Any connection counts: Wi-Fi, cell data, a hotspot or Bluetooth tethering.
    ========================================================================== */
-var SMLC_SW_VERSION = 'smlc-v3';
+var SMLC_SW_VERSION = 'smlc-v4';   // v4: drops opaque copies of Firebase scripts saved before they were loaded with crossorigin
 var PAGES = 'smlc-pages-' + SMLC_SW_VERSION;
 var FILES = 'smlc-files-' + SMLC_SW_VERSION;
 var EXT = 'smlc-ext-' + SMLC_SW_VERSION;
@@ -75,6 +75,8 @@ function networkFirst(req, cacheName, ms) {
 function staleWhileRevalidate(req, cacheName, trim) {
     return caches.open(cacheName).then(function (cache) {
         return cache.match(req).then(function (hit) {
+            // an opaque (no-cors) copy can't answer a cors request (e.g. <script crossorigin>): the browser rejects it
+            if (hit && hit.type === 'opaque' && req.mode !== 'no-cors') hit = null;
             var net = fetch(req).then(function (res) {
                 if (res && (res.ok || res.type === 'opaque')) {
                     cache.put(req, res.clone());
