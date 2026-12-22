@@ -2464,16 +2464,6 @@
             if (outI.length) { await restock(outI[0]); return; }   // (case codes handled above)
             $('scanMsg').textContent = 'Looking up ' + code + '…';
             var info = await lookup(code);
-            if (S.items.length && !info.caseSize) {
-                var rn = await choice((info.name || 'New barcode'), '<p>Is this something new, or one of something you already have (like a single pack from a case you scanned)?</p>',
-                    [{ label: '🆕 Something new', value: 'new', cls: 'gold' }, { label: '🔗 One of something I already have', value: 'link', cls: 'ghost' }, { label: 'Cancel', value: null, cls: 'ghost' }]);
-                if (!rn) return;
-                if (rn === 'link') {
-                    var li0 = await linkToExisting(code, 'Pick the item this barcode belongs to. It adds 1.');
-                    if (li0) { await itemsRef().doc(li0.id).update({ qty: (li0.status === 'out' ? 0 : (li0.qty || 0)) + 1, status: 'in', outReason: '', updatedAt: TS(), updatedBy: me().name }).catch(fail); logIt('plus', li0); }
-                    return;
-                }
-            }
             if (!info.caseSize && !(await askPackSize(info))) return;
             await itemSheet({ prefill: info });
             return;
