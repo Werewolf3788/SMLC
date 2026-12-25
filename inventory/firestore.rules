@@ -22,6 +22,12 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Business directory shown on the website. Public to read; only BusinessFinder.gs
+    // writes it, with a project Editor account, which these rules don't apply to.
+    match /directory/public {
+      allow get: if true;
+    }
+
     // ----- Home Inventory START -----
     function invSignedIn() { return request.auth != null; }
     function invHouse(hid) {
