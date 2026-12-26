@@ -16,6 +16,7 @@ It is a static site (plain HTML, CSS and JavaScript, no build step). Data comes 
 | `clay-city.html`, `flora.html`, `louisville.html`, `sailor-springs.html`, `xenia.html` | One page per town (each has its own `.css`); `full/` holds full-width versions |
 | `directory.html` | Clay County Business Directory, rebuilt hourly from Firestore |
 | `update-gas.html` | See and post local fuel prices |
+| `alerts/` | Daily Community Alerts for all of Clay County; posts clear at midnight Central Time |
 | `gas-screen.html` | Live gas price board for iframes and digital signs (see below) |
 | `gallery.html`, `share-photos.html` | Photo gallery and photo submissions |
 | `install.html` | Install SMLC as an app (PWA: `manifest.webmanifest`, `sw.js`) |

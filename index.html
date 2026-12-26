@@ -132,6 +132,7 @@
     <script src="smlc-app.js"></script>
     <script defer src="smlc-bookmarks.js"></script>
     <script defer src="smlc-community.js"></script>
+    <script defer src="smlc-alerts.js"></script>
     <script defer src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-FHJNXDB9BB"></script>
@@ -176,9 +177,15 @@
                 <li><a href="louisville.html">Louisville</a></li>
                 <li><a href="sailor-springs.html">Sailor Springs</a></li>
                 <li><a href="xenia.html">Xenia</a></li>
+                <li><a href="alerts/">Daily Alerts</a></li>
                 <li><a href="directory.html">Business Directory</a></li>
             </ul>
         </nav>
+    <a id="smlc-alerts-banner" class="smlc-alerts-banner" href="alerts/" hidden>
+        <strong data-alerts-count>Daily Community Alerts</strong>
+        <span data-alerts-note>Same-day road, weather, and utility notes for all of Clay County</span>
+        <em>Resets at midnight Central Time</em>
+    </a>
     <main id="main-content">
 
 
@@ -333,6 +340,16 @@
                 <a href="update-gas.html" class="clipping-btn">Update Gas Prices</a>
             </div>
 
+            <div class="clay-county-news-box event-clipping" style="margin-top: 30px;">
+                <div class="clipping-tag-black">Community Alerts</div>
+                <div class="news-box-header">
+                    <h3>Daily Alerts</h3>
+                    <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #444; font-weight: bold;">Clay County · Clears at midnight Central</span>
+                </div>
+                <p class="biz-description" style="text-align: center; font-style: italic;">"Water over the road, an accident in town, a power outage? Post a same-day note for neighbors across Clay County."</p>
+                <a href="alerts/" class="clipping-btn">View &amp; Post Alerts</a>
+            </div>
+
         </div>
 
         <!-- COLUMN 3: FACEBOOK & RICHARDS' -->
@@ -395,6 +412,7 @@
 <details><summary><h3>How do I find a local business in Clay County?</h3></summary><p>Use the Clay County Business Directory. It lists phone numbers, addresses, hours and offers for businesses, services, churches and offices in every town. <a href="directory.html">Business directory &rarr;</a></p></details>
 <details><summary><h3>Is there a Support My Local Community app?</h3></summary><p>Yes. It&#x27;s free and installs from your browser on iPhone, Android or a computer, with nothing to download from an app store. It keeps working with no signal. <a href="install.html">Install the app &rarr;</a></p></details>
 <details><summary><h3>How do I contact Support My Local Community?</h3></summary><p>Email info@supportmylocalcommunity.com.</p></details>
+<details><summary><h3>Where can I post a same-day local alert?</h3></summary><p>Use Daily Community Alerts for the whole of Clay County, Illinois. Neighbors can share road hazards, accidents, weather, and utility issues. Posts clear at midnight Central Time. <a href="alerts/">Daily alerts &rarr;</a></p></details>
 </section>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "@id": "https://supportmylocalcommunity.com/#faq", "mainEntity": [{"@type": "Question", "name": "What is Support My Local Community?", "acceptedAnswer": {"@type": "Answer", "text": "Support My Local Community (SMLC) is a free community website for Clay County, Illinois. It brings together local events, news, gas prices, weather and a business directory for Clay City, Flora, Louisville, Sailor Springs and Xenia."}}, {"@type": "Question", "name": "What towns are in Clay County, Illinois?", "acceptedAnswer": {"@type": "Answer", "text": "Clay County's incorporated towns are the city of Flora and the villages of Louisville, Clay City, Xenia, Iola and Sailor Springs. Louisville is the county seat and Flora is the largest city."}}, {"@type": "Question", "name": "What time zone is Clay County, IL in?", "acceptedAnswer": {"@type": "Answer", "text": "Clay County, Illinois is in the Central Time Zone. Every event and time on Support My Local Community is shown in Central Time."}}, {"@type": "Question", "name": "How do I add an event to the Clay County calendar?", "acceptedAnswer": {"@type": "Answer", "text": "Submit it for free at https://www.supportmylocalcommunity.com/submit-event. Events with a date, time and place show up on the county calendar and on the matching town page."}}, {"@type": "Question", "name": "How do I find a local business in Clay County?", "acceptedAnswer": {"@type": "Answer", "text": "Use the Clay County Business Directory. It lists phone numbers, addresses, hours and offers for businesses, services, churches and offices in every town."}}, {"@type": "Question", "name": "Is there a Support My Local Community app?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It's free and installs from your browser on iPhone, Android or a computer, with nothing to download from an app store. It keeps working with no signal."}}, {"@type": "Question", "name": "How do I contact Support My Local Community?", "acceptedAnswer": {"@type": "Answer", "text": "Email info@supportmylocalcommunity.com."}}]}</script>
 </main>
@@ -492,7 +510,8 @@
                 if (!res.ok) throw new Error(collection + " HTTP " + res.status);
                 const data = await res.json();
                 (data.documents || []).forEach(d => {
-                    const o = {}; Object.entries(d.fields || {}).forEach(([k, v]) => o[k] = unwrap(v)); out.push(o);
+                    const o = { id: String(d.name || "").split("/").pop() };
+                    Object.entries(d.fields || {}).forEach(([k, v]) => o[k] = unwrap(v)); out.push(o);
                 });
                 if (!data.nextPageToken) break;
                 token = data.nextPageToken;
@@ -932,7 +951,7 @@
             const grid = document.getElementById("town-summaries");
             try {
                 const docs = await firestoreList("local_news", 3);
-                allNews = docs.filter(n => n && n.title)
+                allNews = docs.filter(n => n && n.title && n.kind !== "smlc_alerts_root" && n.id !== "_smlc_alerts")
                     .sort((a, b) => (new Date(b.date).getTime() || 0) - (new Date(a.date).getTime() || 0));
                 if (!allNews.length) { grid.innerHTML = '<p class="news-status">No local news right now. Check back soon!</p>'; return; }
                 showMoreNews();

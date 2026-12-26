@@ -13,7 +13,7 @@
      isn't a plain GET request.
    Any connection counts: Wi-Fi, cell data, a hotspot or Bluetooth tethering.
    ========================================================================== */
-var SMLC_SW_VERSION = 'smlc-v4';   // v4: drops opaque copies of Firebase scripts saved before they were loaded with crossorigin
+var SMLC_SW_VERSION = 'smlc-v5';   // v5: Daily Community Alerts page
 var PAGES = 'smlc-pages-' + SMLC_SW_VERSION;
 var FILES = 'smlc-files-' + SMLC_SW_VERSION;
 var EXT = 'smlc-ext-' + SMLC_SW_VERSION;
@@ -22,10 +22,10 @@ var EXT_MAX = 250;
 // Saved on install so the app opens offline even before these pages were visited
 var CORE = [
     './', 'index.html', 'flora.html', 'louisville.html', 'clay-city.html', 'sailor-springs.html', 'xenia.html',
-    'directory.html', 'gallery.html', 'update-gas.html', 'share-photos.html', 'install.html',
-    'universaltown.js', 'smlc-device-prefs.js', 'smlc-new-tab.js', 'smlc-app.js', 'smlc-stations.js', 'smlc-community.js',
+    'directory.html', 'gallery.html', 'update-gas.html', 'share-photos.html', 'install.html', 'alerts/', 'alerts/index.html',
+    'universaltown.js', 'smlc-device-prefs.js', 'smlc-new-tab.js', 'smlc-app.js', 'smlc-stations.js', 'smlc-community.js', 'smlc-alerts.js',
     'smlc-bookmarks.js', 'smlc-photos-config.js', 'smlc-offers.js', 'smlc-directory-render.js',
-    'home.css', 'index.css', 'flora.css', 'louisville.css', 'clay-city.css', 'sailor-springs.css', 'xenia.css',
+    'home.css', 'index.css', 'flora.css', 'louisville.css', 'clay-city.css', 'sailor-springs.css', 'xenia.css', 'alerts/alerts.css',
     'data/directory.json', 'manifest.webmanifest',
     'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];

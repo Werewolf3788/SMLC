@@ -1613,6 +1613,7 @@ function bindFirebaseMenuEngine(db) {
                 target: resolveLinkTarget(smlcRealUrl(item.website)),
                 img: normalizeImageUrl(item.imageUrl) || ''
             }));
+            if (window.SMLC_ALERTS && typeof window.SMLC_ALERTS.injectMenuItems === 'function') window.SMLC_ALERTS.injectMenuItems();
             renderBottomNav();
             smlcApplyPillTownIcon();
             if (typeof window.smlcApplyBranding === 'function') window.smlcApplyBranding(rawItems);
@@ -2804,6 +2805,7 @@ function toPlainArray(val) {
  */
 function newsItemBelongsToActiveTown(item) {
     if (!item) return false;
+    if (item.kind === 'smlc_alerts_root' || item.id === '_smlc_alerts') return false;
     if (ACTIVE_TOWN.isHome) return true;
 
     const names = [...toPlainArray(item.towns), ...toPlainArray(item.tagNames)].map(normalizeTownName).filter(Boolean);
@@ -2868,6 +2870,7 @@ async function loadLocalNewsDispatches() {
                             source_name: unwrapVal(f.source_name) || '',
                             source_url: unwrapVal(f.source_url) || '',
                             category: unwrapVal(f.category) || '',
+                            kind: unwrapVal(f.kind) || '',
                             tags: unwrapVal(f.tags) || [],
                             tagNames: unwrapVal(f.tagNames) || [],
                             towns: unwrapVal(f.towns) || [],
@@ -2879,7 +2882,7 @@ async function loadLocalNewsDispatches() {
         }
 
         if (Array.isArray(rawNewsList) && rawNewsList.length > 0) {
-            window.newsCacheBlock = rawNewsList.filter(item => newsItemBelongsToActiveTown(item));
+            window.newsCacheBlock = rawNewsList.filter(item => item && item.kind !== 'smlc_alerts_root' && newsItemBelongsToActiveTown(item));
             // Newest first
             window.newsCacheBlock.sort((a, b) => (new Date(b.updatedAt || b.date).getTime() || 0) - (new Date(a.updatedAt || a.date).getTime() || 0));
 

@@ -18,6 +18,7 @@
   "shortcuts": [
     { "name": "Business Directory", "url": "./directory.html?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Gas Prices", "url": "./update-gas.html?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Daily Alerts", "url": "./alerts/?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Flora", "url": "./flora.html?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Louisville", "url": "./louisville.html?source=app", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
