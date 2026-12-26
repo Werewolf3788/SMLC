@@ -524,3 +524,20 @@ html.smlc-header-scrolled .smlc-menu-logo { display: inline-flex; animation: sml
 
 
 .gas-contact a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Daily Community Alerts banner */
+.smlc-alerts-banner {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px 16px;
+    padding: 10px 16px; background: #fff4cc; color: #222; text-decoration: none;
+    border-bottom: 2px solid #222; font-family: "Times New Roman", serif;
+}
+.smlc-alerts-banner[hidden] { display: none !important; }
+.smlc-alerts-banner strong { font-size: 1.05rem; }
+.smlc-alerts-banner span { font-size: .95rem; }
+.smlc-alerts-banner em { font-size: .8rem; font-style: italic; color: #555; }
+.smlc-alerts-banner:hover { background: #ffe58a; }
+@media (prefers-color-scheme: dark) {
+    .smlc-alerts-banner { background: #3a3214; color: #f4f4f5; border-color: #555; }
+    .smlc-alerts-banner em { color: #c8c8d0; }
+    .smlc-alerts-banner:hover { background: #4a3f18; }
+}

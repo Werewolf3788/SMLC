@@ -13,7 +13,7 @@ Shows the Support My Local Community pages inside WordPress (works with Divi). G
 1. Plugins > Add New > Upload Plugin > choose smlc-connect.zip > Install Now > Activate.
 2. Settings > SMLC Connect: check the GitHub address (test copy: https://werewolf3788.github.io/SMLC/).
 3. For each SMLC page: Pages > Add New, set the title/address, add a Shortcode block (or a Divi Code module) with [smlc page="flora"], Publish.
-   Page names: home, flora, louisville, clay-city, sailor-springs, xenia, directory, gallery, gas, share-photos, install.
+   Page names: home, flora, louisville, clay-city, sailor-springs, xenia, directory, gallery, gas, share-photos, install, alerts.
 4. Home page: Settings > Reading > "A static page" > Homepage = the page with [smlc page="home"].
 5. Settings > Permalinks: "Post name" is recommended (addresses like /flora/).
 
