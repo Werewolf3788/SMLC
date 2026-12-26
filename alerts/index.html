@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<!-- SMLC Daily Community Alerts | Clay County, IL | resets at midnight Central Time -->
+<html lang="en">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2509348249117288" crossorigin="anonymous"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Community Alerts for Clay County, IL | Support My Local Community</title>
+    <meta name="description" content="Same-day community alerts for all of Clay County, Illinois: road hazards, accidents, weather, and utility issues in Flora, Louisville, Clay City, Xenia, Sailor Springs, Iola, Bible Grove, Ingraham, and nearby towns. Posts clear at midnight Central Time.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://supportmylocalcommunity.com/alerts/">
+    <meta name="theme-color" content="#0C5E75">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Support My Local Community">
+    <meta property="og:title" content="Daily Community Alerts for Clay County, IL">
+    <meta property="og:description" content="Neighbors post same-day local alerts for Clay County. The board resets every night at midnight Central Time.">
+    <meta property="og:url" content="https://supportmylocalcommunity.com/alerts/">
+    <meta property="og:image" content="https://raw.githubusercontent.com/skventuresigns-design/media/main/smlc-web.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/skventuresigns-design/media/main/favicon.png">
+    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/skventuresigns-design/media/main/favicon.png">
+    <link rel="stylesheet" href="alerts.css">
+    <meta name="color-scheme" content="light dark">
+    <script src="../smlc-device-prefs.js"></script>
+    <script src="../smlc-amazon-tag.js"></script>
+    <script src="../smlc-coffee.js"></script>
+    <script src="../smlc-app.js"></script>
+    <script defer src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-FHJNXDB9BB"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-FHJNXDB9BB');
+    </script>
+    <script defer src="../smlc-pulse.js"></script>
+    <script src="../smlc-new-tab.js"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Daily Community Alerts for Clay County, IL",
+      "url": "https://supportmylocalcommunity.com/alerts/",
+      "description": "Same-day community alerts covering all of Clay County, Illinois. Posts reset at midnight Central Time.",
+      "isPartOf": { "@type": "WebSite", "name": "Support My Local Community", "url": "https://supportmylocalcommunity.com/" },
+      "about": { "@type": "AdministrativeArea", "name": "Clay County, Illinois" }
+    }
+    </script>
+</head>
+<body>
+    <div id="google_translate_element"></div>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="header">
+        <a href="../index.html" class="header-brand-link" aria-label="Support My Local Community home">
+            <img src="https://raw.githubusercontent.com/skventuresigns-design/media/main/smlc-web.png" class="header-logo" alt="Support My Local Community - Clay County, Illinois">
+        </a>
+    </header>
+    <nav class="nav-bar" aria-label="Towns">
+        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../clay-city.html">Clay City</a></li>
+            <li><a href="../flora.html">Flora</a></li>
+            <li><a href="../louisville.html">Louisville</a></li>
+            <li><a href="../sailor-springs.html">Sailor Springs</a></li>
+            <li><a href="../xenia.html">Xenia</a></li>
+            <li><a href="./" class="active">Daily Alerts</a></li>
+            <li><a href="../directory.html">Business Directory</a></li>
+        </ul>
+    </nav>
+
+    <section class="alerts-hero">
+        <h1>Daily Community Alerts</h1>
+        <p>One county-wide board for Clay County, Illinois. Neighbors share same-day notes such as water over the road, accidents, weather trouble, or a power outage in Flora, Louisville, Clay City, Xenia, Sailor Springs, Iola, Bible Grove, Ingraham, and nearby areas.</p>
+        <div class="reset-note" id="reset-note">Resets daily at midnight Central Time</div>
+    </section>
+
+    <main id="main-content">
+        <div class="alerts-layout">
+            <section class="paper-box" aria-labelledby="post-heading">
+                <div class="clip-tag">Post an alert</div>
+                <div class="box-title">
+                    <h2 id="post-heading">Today’s note</h2>
+                    <span>Clay County community board</span>
+                </div>
+                <form id="alert-form" novalidate>
+                    <label for="category">Category</label>
+                    <select id="category" name="category" required>
+                        <option value="">Choose one</option>
+                        <option>Road Hazard</option>
+                        <option>Accident</option>
+                        <option>Weather</option>
+                        <option>Power/Utility</option>
+                        <option>Other</option>
+                    </select>
+
+                    <label for="town">Town / area <span class="opt">(optional, helps neighbors scan the county-wide feed)</span></label>
+                    <select id="town" name="town">
+                        <option value="Clay County (county-wide)">Clay County (county-wide)</option>
+                        <option>Flora</option>
+                        <option>Louisville</option>
+                        <option>Clay City</option>
+                        <option>Xenia</option>
+                        <option>Sailor Springs</option>
+                        <option>Iola</option>
+                        <option>Bible Grove</option>
+                        <option>Ingraham</option>
+                        <option>Other / nearby</option>
+                    </select>
+
+                    <label for="location">Location</label>
+                    <input id="location" name="location" type="text" maxlength="80" required placeholder="e.g. Blue Mound and Cherry, or N Main St next to Mach 1">
+                    <div class="char-count"><span id="loc-count">0</span>/80</div>
+
+                    <label for="details">Details</label>
+                    <textarea id="details" name="details" maxlength="280" required placeholder="What should neighbors know right now?"></textarea>
+                    <div class="char-count"><span id="det-count">0</span>/280</div>
+
+                    <label for="name">Name / initials <span class="opt">(optional)</span></label>
+                    <input id="name" name="name" type="text" maxlength="24" placeholder="Optional">
+
+                    <div class="hp" aria-hidden="true">
+                        <label for="website_verify">Website</label>
+                        <input id="website_verify" name="website_verify" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <button class="post-btn" id="post-btn" type="submit">Post today’s alert</button>
+                    <div id="form-msg" class="msg" hidden></div>
+                </form>
+                <p class="disclaimer">These alerts are community-submitted and are not official 911, law enforcement, IDOT, or utility dispatch. If anyone is in danger, call 911. Posts stay up for the rest of the Central Time day and clear at midnight.</p>
+            </section>
+
+            <section class="paper-box" aria-labelledby="feed-heading">
+                <div class="clip-tag">Live today</div>
+                <div class="box-title">
+                    <h2 id="feed-heading">Clay County feed</h2>
+                    <span id="feed-day">Today in Central Time</span>
+                </div>
+                <div class="feed-toolbar" id="town-filters" role="toolbar" aria-label="Filter by town"></div>
+                <div id="alert-feed"><p class="status">Loading today’s alerts…</p></div>
+                <div class="admin-bar" id="admin-bar">
+                    <button type="button" id="admin-signin">SMLC team sign-in</button>
+                    <span id="admin-status"></span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>All Content, Photographs, Writings, Letters and Documents © 2026 - Support My Local Community</p>
+        <p>All Rights Reserved - <a href="https://www.skventuresigns.com" target="_blank" rel="noopener">S&amp;K Ventures</a></p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="../smlc-alerts.js"></script>
+    <script>
+    (function () {
+        var A = window.SMLC_ALERTS;
+        var store = null;
+        var alerts = [];
+        var townFilter = 'all';
+        var dayKey = A.ctDateKey();
+        var adminUser = null;
+        var pollTimer = null;
+
+        var hamburger = document.getElementById('hamburger');
+        var navLinks = document.getElementById('nav-links');
+        hamburger.addEventListener('click', function () {
+            var open = navLinks.classList.toggle('open');
+            hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+
+        function $(id) { return document.getElementById(id); }
+        function showMsg(text, ok) {
+            var el = $('form-msg');
+            el.hidden = !text;
+            el.className = 'msg ' + (ok ? 'ok' : 'bad');
+            el.textContent = text || '';
+        }
+        function catClass(cat) {
+            if (cat === 'Road Hazard') return 'cat-road';
+            if (cat === 'Accident') return 'cat-accident';
+            if (cat === 'Weather') return 'cat-weather';
+            if (cat === 'Power/Utility') return 'cat-power';
+            return '';
+        }
+        function updateCounts() {
+            $('loc-count').textContent = String($('location').value.length);
+            $('det-count').textContent = String($('details').value.length);
+        }
+        function updateResetNote() {
+            var left = A.msUntilMidnightCt();
+            $('reset-note').textContent = 'Resets daily at midnight Central Time · ' +
+                A.formatCtTime() + ' · clears in ' + A.formatCountdown(left);
+            $('feed-day').textContent = 'Showing ' + A.ctDateKey() + ' · Central Time';
+        }
+        function renderFilters() {
+            var towns = ['all'].concat(A.TOWNS);
+            $('town-filters').innerHTML = towns.map(function (t) {
+                var label = t === 'all' ? 'All Clay County' : t.replace('Clay County (county-wide)', 'County-wide');
+                var pressed = (t === 'all' && townFilter === 'all') || t === townFilter;
+                return '<button type="button" class="chip" data-town="' + A.esc(t) + '" aria-pressed="' + pressed + '">' + A.esc(label) + '</button>';
+            }).join('');
+        }
+        function renderFeed() {
+            var feed = $('alert-feed');
+            var list = alerts.filter(function (a) {
+                return townFilter === 'all' || a.town === townFilter;
+            });
+            if (!list.length) {
+                feed.innerHTML = '<p class="empty">' + (alerts.length
+                    ? 'No alerts in this town / area yet today. The county-wide feed still has other posts.'
+                    : 'No community alerts posted yet today. If you see something neighbors should know, add it on the left.') + '</p>';
+                return;
+            }
+            var reported = A.reportedIds();
+            feed.innerHTML = list.map(function (a) {
+                var who = a.name ? 'Posted by ' + A.esc(a.name) : 'Posted by a neighbor';
+                var reportBtn = reported[a.id]
+                    ? '<button type="button" disabled>Reported</button>'
+                    : '<button type="button" data-report="' + A.esc(a.id) + '">Report</button>';
+                var adminBtn = adminUser
+                    ? '<button type="button" data-delete="' + A.esc(a.id) + '">Delete</button>'
+                    : '';
+                return '<article class="alert-card">' +
+                    '<div class="alert-meta">' +
+                    '<span class="badge ' + catClass(a.category) + '">' + A.esc(a.category || 'Other') + '</span>' +
+                    '<span class="badge">' + A.esc(a.town || 'Clay County') + '</span>' +
+                    '</div>' +
+                    '<div class="alert-loc">' + A.esc(a.location) + '</div>' +
+                    '<p class="alert-details">' + A.esc(a.details) + '</p>' +
+                    '<div class="alert-foot"><span>' + A.esc(A.formatCtStamp(a.createdAt)) + '</span><span>' + who + '</span>' +
+                    reportBtn + adminBtn + '</div></article>';
+            }).join('');
+        }
+
+        async function refreshFeed() {
+            try {
+                if (!store) store = await A.detectStore();
+                alerts = await A.listToday(store);
+                renderFeed();
+            } catch (e) {
+                $('alert-feed').innerHTML = '<p class="status">Today’s alerts could not be loaded. If this is a new Firebase collection, Kevin may need to publish the community_alerts Firestore rules.</p>';
+            }
+        }
+
+        function handleRollover() {
+            var nowKey = A.ctDateKey();
+            if (nowKey !== dayKey) {
+                dayKey = nowKey;
+                townFilter = 'all';
+                renderFilters();
+                refreshFeed();
+            }
+            updateResetNote();
+        }
+
+        $('location').addEventListener('input', updateCounts);
+        $('details').addEventListener('input', updateCounts);
+        $('town-filters').addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-town]');
+            if (!btn) return;
+            townFilter = btn.getAttribute('data-town');
+            renderFilters();
+            renderFeed();
+        });
+        $('alert-feed').addEventListener('click', async function (e) {
+            var reportId = e.target.getAttribute('data-report');
+            var deleteId = e.target.getAttribute('data-delete');
+            if (reportId) {
+                var alert = alerts.filter(function (a) { return a.id === reportId; })[0];
+                if (!alert) return;
+                e.target.disabled = true;
+                try {
+                    await A.reportAlert(store, alert);
+                    showMsg('Thanks. That report was sent.', true);
+                    await refreshFeed();
+                } catch (err) {
+                    e.target.disabled = false;
+                    showMsg('Could not send that report right now.', false);
+                }
+            }
+            if (deleteId && adminUser) {
+                if (!confirm('Delete this alert from today’s county feed?')) return;
+                try {
+                    var token = await adminUser.getIdToken();
+                    await A.deleteAlert(store, deleteId, token);
+                    await refreshFeed();
+                } catch (err) {
+                    showMsg('Could not delete that alert. Check that you are signed in as the SMLC admin.', false);
+                }
+            }
+        });
+
+        $('alert-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            var check = A.validateSubmission({
+                category: $('category').value,
+                town: $('town').value,
+                location: $('location').value,
+                details: $('details').value,
+                name: $('name').value,
+                website_verify: $('website_verify').value
+            });
+            if (!check.ok) {
+                if (!check.silent) showMsg(check.error, false);
+                return;
+            }
+            $('post-btn').disabled = true;
+            showMsg('Posting…', true);
+            try {
+                if (!store) store = await A.detectStore();
+                await A.createAlert(store, check.value);
+                $('alert-form').reset();
+                updateCounts();
+                showMsg('Thanks. Your alert is on today’s Clay County board.', true);
+                await refreshFeed();
+            } catch (err) {
+                var extra = err.rulesNeeded
+                    ? ' Firebase is blocking writes to the alerts collection until the community_alerts rules are published.'
+                    : '';
+                showMsg('Could not post that alert.' + extra, false);
+            }
+            $('post-btn').disabled = false;
+        });
+
+        try {
+            var app = firebase.apps.length ? firebase.app() : firebase.initializeApp({
+                apiKey: 'AIzaSyBYPbGWDhPUnCSnPWDP9wtiKe2P5WpinXg',
+                authDomain: 'smlc-fuel-monitor.firebaseapp.com',
+                projectId: 'smlc-fuel-monitor'
+            });
+            var auth = app.auth();
+            auth.onAuthStateChanged(function (user) {
+                var email = user && (user.email || '').toLowerCase();
+                adminUser = (user && user.emailVerified && email === A.ADMIN_EMAIL) ? user : null;
+                $('admin-status').textContent = adminUser ? ' Signed in as admin.' : '';
+                $('admin-signin').textContent = adminUser ? 'Sign out' : 'SMLC team sign-in';
+                renderFeed();
+            });
+            $('admin-signin').addEventListener('click', function () {
+                if (adminUser) { auth.signOut(); return; }
+                auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function () {
+                    $('admin-status').textContent = ' Sign-in was cancelled or blocked.';
+                });
+            });
+        } catch (e) {
+            $('admin-bar').hidden = true;
+        }
+
+        renderFilters();
+        updateResetNote();
+        refreshFeed();
+        pollTimer = setInterval(function () { refreshFeed(); handleRollover(); }, 20000);
+        setInterval(handleRollover, 1000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) { handleRollover(); refreshFeed(); }
+        });
+    })();
+    </script>
+</body>
+</html>

@@ -31,6 +31,7 @@ final class SMLC_Connect {
         'gas'            => 'update-gas.html',
         'share-photos'   => 'share-photos.html',
         'install'        => 'install.html',
+        'alerts'         => 'alerts/index.html',
     );
 
     public static function defaults() {
