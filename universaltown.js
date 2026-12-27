@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Active Version: v3.7.0
+   Active Version: v3.8.0
    File: universaltown.js
    Project: SMLC County Portal Semantic Master Script
    Description: Complete multi-town engine connecting 100% to Firebase (RTDB & Firestore).
@@ -37,9 +37,11 @@
                 - v3.3.0: Gas stations per town from sections/gas_widget; ScoreStream sports per town
                 - v3.2.0: Fuel widget reads /fuel_prices (not /billboard_network); no fake default prices
                 - v3.2.0: Sections engine targets pill-layout IDs (point-of-interest-*, article-*)
-                  with legacy ID fallback; failed/missing images show an
-                  "Image isn't available right now" notice instead of a broken icon
-   Timestamp: 2026-10-25 05:25 EDT (New York)
+                  with legacy ID fallback
+                - v3.8.0: Point of Interest paragraphs sit under their matching headers; missing or
+                  broken images are hidden cleanly (no "image isn't available" box); a single remaining
+                  POI column is centered in the card
+   Timestamp: 2026-12-27 05:51 UTC
    ========================================================================== */
 
 // Line 31: Dynamic Google Analytics 4 Injection & Initialization Engine
@@ -844,58 +846,125 @@ document.addEventListener('click', (e) => {
 }, true);
 
 // Image Loading & Lightbox Handlers
-// === IMAGE UNAVAILABLE NOTICE ENGINE ===
-// Any content image that is missing or fails to load is hidden and replaced with a
-// visible "Image isn't available right now" notice (never a broken-image icon).
-const SMLC_IMG_NOTICE_TEXT = "Image isn't available right now";
-// Tiny icons/logos: just hide them on failure (a text notice wouldn't fit).
+// === MISSING IMAGE HANDLER ===
+// Any content image that is missing or fails to load is hidden cleanly.
+// Tiny icons/logos are hidden the same way.
 const SMLC_IMG_SKIP_SELECTOR = '.smlc-pill-town-icon, .smlc-menu-logo img, .menu-thumb-icon, .weather-icon-img, .weather-pill-icon img, #weather-fiveday-forecast-modal img, .header-billboard-img, .station-logo-frame img';
+const SMLC_IMG_HIDE_WRAP_SELECTOR = '.history-img-box, .spotlight-image-wrap, .article-media-frame, .polaroid-wrap';
 
-(function injectImageNoticeStyles() {
+(function injectMissingImageStyles() {
     if (document.getElementById('smlc-img-notice-styles')) return;
     const style = document.createElement('style');
     style.id = 'smlc-img-notice-styles';
     style.textContent = `
-        .smlc-img-unavailable { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-            width: 100%; min-height: 140px; height: 100%; padding: 14px; box-sizing: border-box; text-align: center;
-            background: repeating-linear-gradient(45deg, #1b1b1d, #1b1b1d 10px, #222225 10px, #222225 20px);
-            color: #e8e8e8; border: 2px dashed #6b6b70; border-radius: 6px;
-            font: 700 0.875rem/1.3 'Oswald', 'Arial Narrow', sans-serif; letter-spacing: .5px; text-transform: uppercase; }
-        .smlc-img-unavailable-icon { font-size: 1.625rem; line-height: 1; }
-        .point-of-interest-img-wrap .smlc-img-unavailable { aspect-ratio: 4 / 3; height: auto; }
-        .slider-slide .smlc-img-unavailable { position: absolute; inset: 0; border-radius: 0; }
-        .partner-logo-container .smlc-img-unavailable { min-height: 0; font-size: 0.6875rem; padding: 6px; border-width: 1px; }
-        .partner-logo-container .smlc-img-unavailable-icon { font-size: 1rem; }
-        #lightbox-img-wrapper .smlc-img-unavailable { min-height: 180px; }
+        img.smlc-img-hidden, img[src=""], img:not([src]) { display: none !important; }
+        .smlc-img-unavailable { display: none !important; }
+        .point-of-interest-images-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+        .point-of-interest-images-grid.poi-single-col { grid-template-columns: minmax(0, 1fr); max-width: min(100%, 34rem); width: 100%; margin-left: auto; margin-right: auto; }
+        .point-of-interest-img-wrap { display: flex; flex-direction: column; min-width: 0; }
+        .point-of-interest-img-wrap.is-hidden { display: none !important; }
+        .point-of-interest-desc, .point-of-interest-about-text { margin: 10px 0 0; padding-top: 0; border-top: 0; line-height: 1.7; }
+        @media (max-width: 767px) {
+            .point-of-interest-images-grid { grid-template-columns: 1fr; }
+            .point-of-interest-images-grid.poi-single-col { max-width: min(100%, 34rem); }
+        }
     `;
     (document.head || document.documentElement).appendChild(style);
 })();
 
+function removeLegacyImageNotice(imgElement) {
+    if (!imgElement) return;
+    const notice = imgElement.nextElementSibling;
+    if (notice && notice.classList.contains('smlc-img-unavailable')) notice.remove();
+}
+
+function poiPlainText(el) {
+    return String(el && el.textContent ? el.textContent : '').replace(/\s+/g, ' ').trim();
+}
+
+function poiTextIsEmpty(el) {
+    const text = poiPlainText(el);
+    return !text || /^loading\b/i.test(text);
+}
+
+function poiImageIsShown(img) {
+    if (!img) return false;
+    if (img.dataset.smlcImgFailed === '1') return false;
+    if (img.classList.contains('smlc-img-hidden')) return false;
+    const src = img.getAttribute('src');
+    return !!(src && String(src).trim());
+}
+
+function syncPointOfInterestLayout() {
+    const grid = document.querySelector('.point-of-interest-images-grid');
+    if (!grid) return;
+
+    const sides = [1, 2].map((n) => {
+        const figure = document.getElementById('point-of-interest-figure-' + n);
+        const img = document.getElementById('point-of-interest-img-' + n);
+        const header = document.getElementById('point-of-interest-header-' + n);
+        const paragraph = n === 1
+            ? document.getElementById('point-of-interest-landmark-desc')
+            : document.getElementById('point-of-interest-about');
+
+        const hasImage = poiImageIsShown(img);
+        if (img) {
+            img.classList.toggle('smlc-img-hidden', !hasImage);
+            img.style.display = hasImage ? 'block' : 'none';
+        }
+
+        const hasHeader = !poiTextIsEmpty(header);
+        if (header) header.style.display = hasHeader ? '' : 'none';
+
+        const hasParagraph = !poiTextIsEmpty(paragraph);
+        if (paragraph) paragraph.style.display = hasParagraph ? '' : 'none';
+
+        const hasContent = hasImage || hasHeader || hasParagraph;
+        if (figure) figure.classList.toggle('is-hidden', !hasContent);
+        return hasContent;
+    });
+
+    const visibleCount = sides.filter(Boolean).length;
+    grid.classList.toggle('poi-single-col', visibleCount === 1);
+    grid.style.display = visibleCount === 0 ? 'none' : '';
+
+    const col = document.querySelector('.point-of-interest-col');
+    if (col) col.style.display = visibleCount === 0 ? 'none' : '';
+}
+
 function showImageUnavailable(imgElement) {
     if (!imgElement) return;
-    if (imgElement.matches(SMLC_IMG_SKIP_SELECTOR)) { imgElement.style.display = 'none'; return; }
     imgElement.dataset.smlcImgFailed = '1';
+    imgElement.classList.add('smlc-img-hidden');
     imgElement.style.display = 'none';
-    let notice = imgElement.nextElementSibling;
-    if (!(notice && notice.classList.contains('smlc-img-unavailable'))) {
-        notice = document.createElement('div');
-        notice.className = 'smlc-img-unavailable';
-        notice.setAttribute('role', 'img');
-        notice.setAttribute('aria-label', SMLC_IMG_NOTICE_TEXT);
-        notice.innerHTML = `<span class="smlc-img-unavailable-icon" aria-hidden="true">&#9888;</span><span>${SMLC_IMG_NOTICE_TEXT}</span>`;
-        imgElement.insertAdjacentElement('afterend', notice);
+    removeLegacyImageNotice(imgElement);
+
+    if (imgElement.matches(SMLC_IMG_SKIP_SELECTOR)) return;
+
+    const slide = imgElement.closest('.slider-slide');
+    if (slide && typeof window.smlcSlideImageFailed === 'function') {
+        window.smlcSlideImageFailed(imgElement);
+        return;
     }
-    notice.style.display = 'flex';
-    const wrap = imgElement.closest('figure, .spotlight-image-wrap, .history-img-box, .polaroid-wrap, .article-media-frame, #lightbox-img-wrapper');
-    if (wrap) wrap.style.display = '';
+
+    if (imgElement.closest('.point-of-interest-img-wrap')) {
+        syncPointOfInterestLayout();
+        return;
+    }
+
+    const wrap = imgElement.closest(SMLC_IMG_HIDE_WRAP_SELECTOR);
+    if (wrap) wrap.style.display = 'none';
 }
 
 function clearImageUnavailable(imgElement) {
     if (!imgElement || imgElement.dataset.smlcImgFailed !== '1') return;
     imgElement.dataset.smlcImgFailed = '';
+    imgElement.classList.remove('smlc-img-hidden');
     imgElement.style.display = 'block';
-    const notice = imgElement.nextElementSibling;
-    if (notice && notice.classList.contains('smlc-img-unavailable')) notice.style.display = 'none';
+    removeLegacyImageNotice(imgElement);
+    const wrap = imgElement.closest(SMLC_IMG_HIDE_WRAP_SELECTOR);
+    if (wrap) wrap.style.display = '';
+    if (imgElement.closest('.point-of-interest-img-wrap')) syncPointOfInterestLayout();
 }
 
 // Catch every image error/load on the page (capture phase, since these events don't bubble).
@@ -928,7 +997,7 @@ function safeSetImageSource(imgElement, srcUrl, fallbackWrapper = null, altText 
     imgElement.src = srcUrl;
 }
 
-/** Fill-or-notice for images that live in static HTML but whose data never arrived. */
+/** Hide images that live in static HTML but whose data never arrived. */
 function markImageMissingIfEmpty(imgElement) {
     if (imgElement && !imgElement.getAttribute('src')) showImageUnavailable(imgElement);
 }
@@ -1715,6 +1784,7 @@ function bindFirebaseSemanticSectionsEngine(db) {
 
         let townSectionsData = {};
         let globalSectionsData = {};
+        let townSectionsReady = false;
         const linkedGalleryData = {};   // linked town name -> its gallery rows
         let allTownsData = {};          // home page only: every town's sections (for uploaded photos)
 
@@ -1726,16 +1796,31 @@ function bindFirebaseSemanticSectionsEngine(db) {
             const poiDescEl = document.getElementById('point-of-interest-landmark-desc') || document.getElementById('right-card-meta-desc1');
 
             if (poiTitleEl && poi.title) poiTitleEl.innerText = poi.title;
-            // Paragraph 1 (sheet column G) shows first, Paragraph 2 (column H) under it.
+            // Paragraph 1 (sheet column G) sits under Header 1; Paragraph 2 (column H) sits under Header 2.
             // Strip a stray label pasted into a cell, e.g.  Description2": "Louisville, IL ...
             const cleanParagraph = (t) => String(t == null ? '' : t)
                 .replace(/^\s*(?:Description|Paragraph)\s*\d*\s*["\u201d]?\s*:\s*["\u201c]?\s*/i, '')
                 .replace(/["\u201d]\s*$/, '')
                 .trim();
-            if (poiAboutEl && poi.about_text) poiAboutEl.innerText = cleanParagraph(poi.about_text);
+            if (poiAboutEl) {
+                const aboutText = poi.about_text ? cleanParagraph(poi.about_text) : '';
+                if (aboutText) {
+                    poiAboutEl.innerText = aboutText;
+                    poiAboutEl.style.display = '';
+                } else if (townSectionsReady) {
+                    poiAboutEl.textContent = '';
+                    poiAboutEl.style.display = 'none';
+                }
+            }
             if (poiDescEl) {
-                if (poi.landmark_description) poiDescEl.innerHTML = linkifyRawUrls(cleanParagraph(poi.landmark_description));
-                else if (/^\s*Loading/i.test(poiDescEl.textContent)) poiDescEl.style.display = 'none';
+                const landmarkText = poi.landmark_description ? cleanParagraph(poi.landmark_description) : '';
+                if (landmarkText) {
+                    poiDescEl.innerHTML = linkifyRawUrls(landmarkText);
+                    poiDescEl.style.display = '';
+                } else if (townSectionsReady) {
+                    poiDescEl.textContent = '';
+                    poiDescEl.style.display = 'none';
+                }
             }
 
             const i1 = document.getElementById('point-of-interest-img-1') || document.getElementById('dual-img-1');
@@ -1743,27 +1828,45 @@ function bindFirebaseSemanticSectionsEngine(db) {
             const rawImg1 = poi.image1 || poi.imageUrl || poi.image;
             const img1Url = normalizeImageUrl(rawImg1);
             const alt1Text = poi.alt1 || poi.header1 || poi.title || "Point of Interest";
-            if (i1 && !img1Url) safeSetImageSource(i1, null, null, alt1Text);
+            if (i1 && townSectionsReady && !img1Url) safeSetImageSource(i1, null, null, alt1Text);
             if (i1 && img1Url) {
                 safeSetImageSource(i1, img1Url, null, alt1Text);
                 i1.style.display = "block";
                 i1.style.cursor = "pointer";
                 i1.onclick = () => fireLightbox(escapeJsString(img1Url), escapeJsString(poi.header1 || poi.title || 'Point of Interest'), 'POINT OF INTEREST', escapeJsString(alt1Text), '', escapeJsString(alt1Text));
             }
-            if (h1 && (poi.header1 || poi.title)) h1.innerText = poi.header1 || poi.title;
+            if (h1) {
+                const header1Text = poi.header1 || poi.title || '';
+                if (header1Text) {
+                    h1.innerText = header1Text;
+                    h1.style.display = '';
+                } else if (townSectionsReady) {
+                    h1.textContent = '';
+                    h1.style.display = 'none';
+                }
+            }
 
             const i2 = document.getElementById('point-of-interest-img-2') || document.getElementById('dual-img-2');
             const h2 = document.getElementById('point-of-interest-header-2') || document.getElementById('dual-header-2');
             const img2Url = normalizeImageUrl(poi.image2);
             const alt2Text = poi.alt2 || poi.header2 || "Landmark 2";
-            if (i2 && !img2Url) safeSetImageSource(i2, null, null, alt2Text);
+            if (i2 && townSectionsReady && !img2Url) safeSetImageSource(i2, null, null, alt2Text);
             if (i2 && img2Url) {
                 safeSetImageSource(i2, img2Url, null, alt2Text);
                 i2.style.display = "block";
                 i2.style.cursor = "pointer";
                 i2.onclick = () => fireLightbox(escapeJsString(img2Url), escapeJsString(poi.header2 || 'Landmark 2'), 'HISTORIC LANDMARK', escapeJsString(alt2Text), '', escapeJsString(alt2Text));
             }
-            if (h2 && poi.header2) h2.innerText = poi.header2;
+            if (h2) {
+                if (poi.header2) {
+                    h2.innerText = poi.header2;
+                    h2.style.display = '';
+                } else if (townSectionsReady) {
+                    h2.textContent = '';
+                    h2.style.display = 'none';
+                }
+            }
+            if (townSectionsReady) syncPointOfInterestLayout();
 
             // --- 2. SLIDESHOW (Positioned directly above Historical Timeline) ---
             const townSlides = (townSectionsData.slideshow?.items) 
@@ -1805,6 +1908,7 @@ function bindFirebaseSemanticSectionsEngine(db) {
             }
             // Nothing uploaded anywhere yet: keep the old Slideshow tab so the slideshow isn't empty
             if (blendedSlides.length === 0) blendedSlides = [...townSlides, ...globalSlides];
+            blendedSlides = blendedSlides.filter((item) => normalizeImageUrl(item.imageUrl || item.image));
 
             const viewport = document.getElementById('flora-slideshow') || document.getElementById('xenia-slideshow') || document.querySelector('.slider-viewport');
             if (viewport && blendedSlides.length > 0) {
@@ -1819,7 +1923,7 @@ function bindFirebaseSemanticSectionsEngine(db) {
 
                     return `
                         <div class="slider-slide ${idx === 0 ? 'active' : ''}" style="position: absolute; inset: 0; opacity: ${idx === 0 ? 1 : 0}; transition: opacity 0.8s ease-in-out; z-index: ${idx === 0 ? 2 : 1};">
-                            ${imgUrl ? `<img src="${imgUrl}" alt="${safeAlt}" onerror="smlcSlideImageFailed(this)" onclick="fireLightbox('${safeImg}', '${safeCaption}', 'COMMUNITY VIEW', '${safeAlt}', '${safeWeb}', '${safeAlt}')" style="width:100%; height:100%; object-fit:contain; background-color:#0a0a0a; cursor:pointer;">` : `<div class="smlc-img-unavailable" role="img" aria-label="${SMLC_IMG_NOTICE_TEXT}"><span class="smlc-img-unavailable-icon" aria-hidden="true">&#9888;</span><span>${SMLC_IMG_NOTICE_TEXT}</span></div>`}
+                            <img src="${imgUrl}" alt="${safeAlt}" onerror="smlcSlideImageFailed(this)" onclick="fireLightbox('${safeImg}', '${safeCaption}', 'COMMUNITY VIEW', '${safeAlt}', '${safeWeb}', '${safeAlt}')" style="width:100%; height:100%; object-fit:contain; background-color:#0a0a0a; cursor:pointer;">
                             ${captionTitle ? `<div class="slider-caption">${captionTitle}</div>` : ''}
                         </div>
                     `;
@@ -1895,17 +1999,22 @@ function bindFirebaseSemanticSectionsEngine(db) {
             const artAltText = art.alt || art.title || "Featured Article Image";
 
             if (artImgEl) {
-                if (artFigureEl) artFigureEl.style.display = '';
-                safeSetImageSource(artImgEl, artImgUrl, null, artAltText);
-                artImgEl.onclick = () => fireLightbox(
-                    escapeJsString(artImgEl.src), 
-                    escapeJsString(art.title || 'Feature'), 
-                    escapeJsString(art.category || 'Commerce & Heritage'), 
-                    escapeJsString(artAltText), 
-                    '', 
-                    escapeJsString(artAltText)
-                );
-                if (artCapEl) artCapEl.innerText = art.caption || artAltText;
+                if (!artImgUrl) {
+                    if (artFigureEl) artFigureEl.style.display = 'none';
+                    safeSetImageSource(artImgEl, null, null, artAltText);
+                } else {
+                    if (artFigureEl) artFigureEl.style.display = '';
+                    safeSetImageSource(artImgEl, artImgUrl, null, artAltText);
+                    artImgEl.onclick = () => fireLightbox(
+                        escapeJsString(artImgEl.src), 
+                        escapeJsString(art.title || 'Feature'), 
+                        escapeJsString(art.category || 'Commerce & Heritage'), 
+                        escapeJsString(artAltText), 
+                        '', 
+                        escapeJsString(artAltText)
+                    );
+                    if (artCapEl) artCapEl.innerText = art.caption || artAltText;
+                }
             }
 
             // --- 4. BUSINESS SPOTLIGHT ---
@@ -1985,6 +2094,7 @@ function bindFirebaseSemanticSectionsEngine(db) {
 
         activeFbRefSections.on('value', (snap) => {
             townSectionsData = snap.val() || {};
+            townSectionsReady = true;
             renderResolvedSections();
         });
 
@@ -4515,7 +4625,7 @@ function initAccessibility() {
         /* high contrast (device "Increase contrast" or the Accessibility panel) */
         html.smlc-hc body { background: #000 !important; }
         html.smlc-hc #smlc-fx-canvas { display: none !important; }
-        html.smlc-hc body :is(main, section, article, header, footer, nav, div, p, span, li, h1, h2, h3, h4, h5, h6, figure, figcaption, strong, em, label, legend, fieldset):not(.smlc-event-status):not(.smlc-event-status *):not(.price-box *):not(.smlc-img-unavailable) {
+        html.smlc-hc body :is(main, section, article, header, footer, nav, div, p, span, li, h1, h2, h3, h4, h5, h6, figure, figcaption, strong, em, label, legend, fieldset):not(.smlc-event-status):not(.smlc-event-status *):not(.price-box *){
             background-color: #000 !important; background-image: none !important; color: #fff !important; text-shadow: none !important; box-shadow: none !important; filter: none !important; }
         html.smlc-hc body :is(a, a *) { color: #ffeb3b !important; text-decoration: underline !important; }
         html.smlc-hc body :is(button, summary, .portal-pill-btn, .weather-pill, .directory-tile-link, .event-clipping-btn, .fb-action-btn, .spotlight-btn, .town-directory-interactive-btn, .smlc-bn-btn, .smlc-bn-row) {
