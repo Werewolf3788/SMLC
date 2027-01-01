@@ -19,6 +19,7 @@
                 - Central Time (America/Chicago) default for all event, alert, and weather dates/times
                 - Turn-by-turn navigation links on event addresses (Apple Maps on iOS, Google Maps on Android/PC)
                 - Dynamic GA4 Tag Injection (G-FHJNXDB9BB) with SPA Hash Route Pageview Tracking
+                  (page_title matches document.title so views and engagement stay on one row)
                 - Town-specific & countywide Sports Scoreboard Engine
                 - Persistent 24-hour New York timestamp & version in footer
                 - v3.7.0: Accessibility: dialogs (focus, Esc, Tab trap), keyboard-reachable pictures/cards,
@@ -3073,8 +3074,9 @@ function handleSPAHashNavigation() {
     updateNavigationActiveState();
 
     if (typeof window.gtag === 'function') {
+        // Match document.title so GA4 user_engagement is counted on the same page_title as the view.
         window.gtag('event', 'page_view', {
-            page_title: ACTIVE_TOWN.primaryName,
+            page_title: document.title,
             page_location: window.location.href,
             page_path: window.location.pathname + (window.location.hash || '')
         });
