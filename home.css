@@ -541,3 +541,109 @@ html.smlc-header-scrolled .smlc-menu-logo { display: inline-flex; animation: sml
     .smlc-alerts-banner em { color: #c8c8d0; }
     .smlc-alerts-banner:hover { background: #4a3f18; }
 }
+
+/* Home spotlight: Free Home Inventory App + Clay County Photo Gallery */
+.home-feature-spotlight {
+    width: 80vw;
+    margin: 28px auto 8px;
+    padding: 0 0 8px;
+}
+.home-feature-spotlight h2 {
+    margin: 0 0 16px;
+    text-align: center;
+    font-family: "Times New Roman", serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    color: #111;
+}
+.home-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+.home-feature-card {
+    display: flex;
+    flex-direction: column;
+    background: #fffdf6;
+    color: #222;
+    border: 2px solid #222;
+    box-shadow: 8px 8px 0 #222;
+    padding: 22px 22px 20px;
+}
+.home-feature-card h3 {
+    margin: 0 0 10px;
+    font-family: "Times New Roman", serif;
+    font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+    line-height: 1.2;
+    color: #111;
+}
+.home-feature-card p {
+    margin: 0 0 18px;
+    flex: 1 1 auto;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    color: #333;
+}
+.home-feature-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.home-feature-cta,
+.home-feature-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 16px;
+    text-align: center;
+    text-decoration: none;
+    font-family: "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.2;
+}
+.home-feature-cta {
+    background: #222;
+    color: #fff;
+    box-shadow: inset 0 0 0 3px #fff;
+}
+.home-feature-cta:hover { background: #1414fe; color: #fff; }
+.home-feature-secondary {
+    background: transparent;
+    color: #0258A3;
+    border: 2px solid #0258A3;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.home-feature-secondary:hover { background: #e8f1fb; color: #013a6b; }
+.home-feature-cta:focus-visible,
+.home-feature-secondary:focus-visible {
+    outline: 3px solid #1414fe;
+    outline-offset: 3px;
+}
+@media (max-width: 767px) {
+    .home-feature-spotlight { width: 92vw; margin-top: 20px; }
+    .home-feature-grid { grid-template-columns: 1fr; gap: 16px; }
+    .home-feature-card { box-shadow: 6px 6px 0 #222; padding: 18px 16px 16px; }
+}
+@media (prefers-color-scheme: dark) {
+    .home-feature-spotlight h2 { color: #f4f4f5; }
+    .home-feature-card {
+        background: #1c1c1e;
+        color: #e4e4e7;
+        border-color: #555;
+        box-shadow: 8px 8px 0 #000;
+    }
+    .home-feature-card h3 { color: #f4f4f5; }
+    .home-feature-card p { color: #c8c8d0; }
+    .home-feature-cta { background: #000; color: #fff; box-shadow: inset 0 0 0 3px #d4d4d8; }
+    .home-feature-cta:hover { background: #1d4ed8; color: #fff; }
+    .home-feature-secondary { color: #8fb8ff; border-color: #8fb8ff; }
+    .home-feature-secondary:hover { background: #243044; color: #dbeafe; }
+    .home-feature-cta:focus-visible,
+    .home-feature-secondary:focus-visible { outline-color: #8fb8ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-feature-cta, .home-feature-secondary { transition: none; }
+}

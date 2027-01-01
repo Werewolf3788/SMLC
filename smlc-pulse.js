@@ -47,6 +47,14 @@
         s = String(s == null ? '' : s).trim().replace(/[.#$\[\]\/]/g, '_').replace(/\s+/g, ' ').slice(0, 80);
         return s || 'unknown';
     }
+    // GA4 page_title now matches document.title ("Flora, IL Events..."); keep town counts grouped by town name.
+    function townFromPageTitle(title) {
+        var t = String(title == null ? '' : title).trim();
+        var m = t.match(/^(.+?),\s*IL\b/i);
+        if (m) return m[1];
+        if (/^Clay County\b/i.test(t)) return 'Clay County';
+        return t;
+    }
     function add(path, n) {
         var p = 'days/' + day() + '/' + path;
         queue[p] = (queue[p] || 0) + (n || 1);
@@ -102,7 +110,7 @@
         name = key(name); params = params || {};
         add('events/' + name);
         if (params.partner_name && name === 'partner_card_impression') add('partners/' + key(params.partner_name) + '/views');
-        if (name === 'page_view' && params.page_title) add('towns/' + key(params.page_title));   // town pages switch towns without reloading
+        if (name === 'page_view' && params.page_title) add('towns/' + key(townFromPageTitle(params.page_title)));   // town pages switch towns without reloading
         if (params.business_name) add('businesses/' + key(params.business_name) + '/clicks');
     }
     function hookGtag() {
